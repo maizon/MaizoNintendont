@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - uses: actions/checkout@v4
       - name: Obter Nintendont original fixado (sem alterar kernel)
         run: |
           git clone https://github.com/FIX94/Nintendont.git source
@@ -488,6 +489,10 @@ jobs:
           print("Maizo UI patch applied successfully")
           
           PY
+      - name: Gerar assets e modernizar UI (sem tocar no kernel)
+        run: |
+          python3 tools/generate_assets.py source/loader/data
+          python3 tools/enhance_ui.py source/loader/source/menu.c
       - name: Compilar com toolchain historica devkitPro
         run: |
           docker run --rm -v "$PWD/source:/work" -w /work devkitpro/devkitppc:20210619 sh -c 'make forced'
