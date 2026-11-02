@@ -29,6 +29,7 @@ one('static int mz_cover_enabled = 1;',
     'static int mz_ui_language = 0; /* 0 pt-BR, 1 English, 2 Espanol */\n'
     'static int mz_theme = 0;\n'
     'static int mz_welcomed = 0;\n'
+    'static int mz_open_settings = 0;\n'
     'static GRRLIB_texImg *mz_fallback = NULL;')
 one('mz_pref_loaded = 0;\n}', 'mz_pref_loaded = 0;\n    mz_welcomed = 0;\n    mz_ui_language = 0;\n    mz_theme = 0;\n}')
 one('''        f_close(&f);
@@ -441,6 +442,19 @@ static void MZ_DrawWelcome(int step)
                  "Downloads are manual in Cover Options.",
                  "La descarga es manual en Opciones."));
     } else if(step==3) {
+        PrintFormat(DEFAULT_SIZE,MZ_TEXT,72,193,"%s",
+            MZ_T("Preferencias dos jogos","Game preferences","Preferencias de juegos"));
+        PrintFormat(DEFAULT_SIZE,MZ_ACCENT,72,252,"%s",
+            mz_open_settings?
+            MZ_T("< Personalizar depois >","< Open original settings >",
+                 "< Configurar manualmente >"):
+            MZ_T("< Manter configuracoes >","< Keep current settings >",
+                 "< Conservar opciones >"));
+        PrintFormat(MENU_SIZE,MZ_MUTED,72,308,"%s",
+            MZ_T("Nenhum ajuste original sera alterado automaticamente.",
+                 "Original options stay intact unless you change them.",
+                 "Nada cambia automaticamente."));
+    } else if(step==4) {
         PrintFormat(DEFAULT_SIZE,MZ_TEXT,72,203,"%s",
             MZ_T("Pronto para jogar!","Ready to play!",
                  "Listo para jugar!"));
@@ -465,13 +479,15 @@ static void MZ_Welcome(void)
         VIDEO_WaitVSync();
         FPAD_Update();
         if(Shutdown) LoaderShutdown();
-        if(FPAD_Cancel(0) || FPAD_Start(0)) break;
+        if(FPAD_Cancel(0) || FPAD_Start(0)) {mz_open_settings=0;break;}
         if(step==1 && (FPAD_Left(0)||FPAD_Right(0))) {
             mz_ui_language=(mz_ui_language+1)%3;
         } else if(step==2 && (FPAD_Left(0)||FPAD_Right(0))) {
             mz_cover_enabled=!mz_cover_enabled;
+        } else if(step==3 && (FPAD_Left(0)||FPAD_Right(0))) {
+            mz_open_settings=!mz_open_settings;
         } else if (FPAD_OK(0)) {
-            if(++step>3) break;
+            if(++step>4) break;
         }
     }
     mz_welcomed=1;
@@ -538,6 +554,9 @@ one(marker,wizard+'\n'+marker)
 one('devState = LoadGameList(&gi[0], MAX_GAMES, &gamecount);',
     'devState = LoadGameList(&gi[0], MAX_GAMES, &gamecount);\n'
     '\tif (devState != DEV_NO_OPEN) MZ_Welcome();')
+one('ctx.menuMode = 0;\t// Start in the games list.',
+    'ctx.menuMode = mz_open_settings ? 1 : 0;\t// Wizard selection\n'
+    '\tmz_open_settings = 0;')
 
 # Only change how original settings are rendered.
 anchor='static bool UpdateSettingsMenu(MenuCtx *ctx)\n{'
