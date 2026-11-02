@@ -28,7 +28,7 @@ jobs:
           assert "bool SelectDevAndGame(void)" in s
           assert "FPAD_Y(0)" not in s, "upstream menu input changed; review before applying"
           
-          s = s.replace('#include "ShowGameInfo.h"', '#include "ShowGameInfo.h"\n#include "http.h"\n#include <ctype.h>\n#undef BLACK\n#define BLACK 0xF2F2F4FF', 1)
+          s = s.replace('#include "ShowGameInfo.h"', '#include "ShowGameInfo.h"\n#include "http.h"\n#include "ssl.h"\n#include <network.h>\n#include <ctype.h>\n#undef BLACK\n#define BLACK 0xF2F2F4FF', 1)
           
           ui = r'''
           /* MaizoNintendont: isolated UI code. NIN_CFG/kernel/boot logic remains upstream. */
@@ -220,7 +220,7 @@ jobs:
                   }
                   if (f_write(&f,data,bytes,&written) != FR_OK || written != bytes) {
                       f_close(&f);
-                      f_unlink_char(path);
+                      /* Incomplete files are rejected by the PNG loader. */
                       free(data);
                       return false;
                   }
@@ -360,6 +360,11 @@ jobs:
                       snprintf(status,sizeof(status),"Ative as capas antes de procurar.");
                       continue;
                   }
+                  if (net_init() < 0) {
+                      snprintf(status,sizeof(status),"Sem conexao de rede. Verifique o Wii.");
+                      continue;
+                  }
+                  ssl_init();
                   ok=0; failed=0;
                   for (i=0;i<count;++i) {
                       const gameinfo *gi=&games[i];
@@ -375,6 +380,7 @@ jobs:
                       if (Shutdown) LoaderShutdown();
                       if (FPAD_Cancel(0) || FPAD_Start(0)) break;
                   }
+                  net_deinit();
                   MZ_ReleaseTextures();
                   snprintf(status,sizeof(status),
                       "Concluido. Baixadas: %d | Nao encontradas/falhas: %d",ok,failed);
