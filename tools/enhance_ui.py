@@ -480,13 +480,14 @@ static void MZ_Welcome(void)
 static void MZ_OptionsUi(const gameinfo *games,int count)
 {
     int focus=0;
+    int i;
     for(;;) {
         MZ_Backdrop();
         MZ_Header(MZ_T("INTERFACE","INTERFACE","INTERFAZ"));
         PrintFormat(DEFAULT_SIZE,MZ_TEXT,43,81,"%s",
             MZ_T("Preferencias da interface","Interface preferences",
                  "Preferencias de interfaz"));
-        for(int i=0;i<5;++i) {
+        for(i=0;i<5;++i) {
             char title[128]="";
             int y=140+i*51;
             if(i==0) snprintf(title,sizeof(title),"%s: %s",
@@ -568,7 +569,7 @@ one('''            if (ctx.menuMode != 0) {
                     "A Alterar     B Biblioteca     Y Capas     START Armazenamento");
             }''','''            /* Settings are already drawn by MZ_DrawSettings(). */''')
 # Route Y depending on settings or library.
-one('''        if (FPAD_Y(0)) {
+one('''\t\tif (FPAD_Y(0)) {
 \t\t\tMZ_CoverMenu(gi, gamecount);
 \t\t\tctx.redraw = true;
 \t\t}''','''        if (FPAD_Y(0)) {
