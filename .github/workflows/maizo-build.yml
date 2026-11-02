@@ -1,7 +1,7 @@
 name: MaizoNintendont - primeira compilacao
 on:
   push:
-    branches: [main]
+    branches: [main, v0.5-build]
   workflow_dispatch:
 permissions:
   contents: read
@@ -493,6 +493,11 @@ jobs:
         run: |
           python3 tools/generate_assets.py source/loader/data
           python3 tools/enhance_ui.py source/loader/source/menu.c
+      - name: Integrar MaizoNintendont v0.5 All-in-One
+        run: |
+          cp src/maizo_v05_impl.h source/loader/include/maizo_v05_impl.h
+          python3 tools/integrate_v05.py source
+          python3 -m py_compile tools/integrate_v05.py
       - name: Compilar com toolchain historica devkitPro
         run: |
           docker run --rm -v "$PWD/source:/work" -w /work devkitpro/devkitppc:20210619 sh -c 'make forced'
@@ -503,6 +508,6 @@ jobs:
       - name: Publicar artefato de teste
         uses: actions/upload-artifact@v4
         with:
-          name: MaizoNintendont-firstbuild-untested-on-Wii
+          name: MaizoNintendont-v0.5-Wii-untested
           path: source/nintendont/boot.dol
           if-no-files-found: error
