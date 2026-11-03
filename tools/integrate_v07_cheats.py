@@ -35,7 +35,8 @@ static bool MZ7_IsHex8(const char *p)
 }
 static bool MZ7_CheatCodeLine(const char *p)
 {
-    if(strlen(p)<17)return false;
+    size_t n=strlen(p);
+    if(n!=17)return false;
     return p[8]==' '&&MZ7_IsHex8(p)&&MZ7_IsHex8(p+9);
 }
 static void MZ7_Trim(char *p)
@@ -123,6 +124,14 @@ static void MZ7_LoadSelectedCheats(const char *id)
         f_close(&f);free(buf);return;
     }
     f_close(&f);
+    {
+        static const u8 header[8]={0,0xD0,0xC0,0xDE,0,0xD0,0xC0,0xDE};
+        static const u8 footer[8]={0xF0,0,0,0,0,0,0,0};
+        if((sz&7)!=0||memcmp(buf,header,8)||memcmp(buf+sz-8,footer,8)){
+            free(buf);
+            return;
+        }
+    }
     for(i=0;i<mz7_num_cheats;i++){
         MZ7_Cheat *c=&mz7_cheats[i];
         unsigned int bytes=c->words*4u;
@@ -163,42 +172,135 @@ failed:
     f_close(&f);
     return false;
 }
+/* Download diagnostics are displayed in the UI, not hidden behind
+ * the generic "unavailable" message. Never trust HTML or truncated TXT.
+ * This downloader uses the existing Wii TLS/HTTP client and can fail when
+ * today's servers require TLS/HTTP features unsupported by IOS58. */
+static char mz7_download_status[112]="";
+static bool MZ7_ValidRemoteTXT(const u8 *data,unsigned int len,const char *id)
+{
+    unsigned int start=0,i,j;
+    bool found=false;
+    if(!data||!id||len<20||len>=MZ7_MAX_TXT)return false;
+    if(len>=3&&!memcmp(data,"\xef\xbb\xbf",3))start=3;
+    if(start+7>=len||memcmp(data+start,id,6)!=0||
+       (data[start+6]!='\n'&&data[start+6]!='\r'))return false;
+    /* At least one full 'XXXXXXXX XXXXXXXX' line must exist. Reject
+     * HTTP error pages, truncated transfers and empty code lists. */
+    for(i=start+7;i+17<=len;i++){
+        if(data[i-1]!='\n')continue;
+        for(j=0;j<8;j++)if(!isxdigit((unsigned char)data[i+j]))break;
+        if(j!=8||data[i+8]!=' ')continue;
+        for(j=0;j<8;j++)
+            if(!isxdigit((unsigned char)data[i+9+j]))break;
+        if(j!=8)continue;
+        if(i+17<len&&data[i+17]!='\n'&&data[i+17]!='\r')continue;
+        found=true;
+        break;
+    }
+    return found;
+}
 static bool MZ7_DownloadCheatTXT(const char *id)
 {
+    /* Current GeckoCodes mirror and the static GeckoArchive project.
+     * HTTPS first. The optional HTTP mirror is last resort on old IOS.
+     * A matching Game ID is required even on the unencrypted fallback. */
     static const char *const formats[]={
         "https://codes.rc24.xyz/txt.php?txt=%s",
-        "https://web.archive.org/web/202009if_/geckocodes.org/txt.php?txt=%s"
+        "https://raw.githubusercontent.com/SpaceXCheeseWheel/GeckoArchive/main/codes/%s.txt",
+        "http://codes.rc24.xyz/txt.php?txt=%s"
     };
-    u8 *bytes=NULL;unsigned int status=0,len=0;
     char url[260],path[188],folder[42];
-    FIL f;UINT wr=0;int i;
-    if(net_init()<0)return false;
+    int n,failed=0,invalid=0;
+    unsigned int status=0,len=0,server_status=0;
+    u8 *bytes=NULL;
+    FIL f;UINT wr=0;
+    FRESULT fs;
+    snprintf(mz7_download_status,sizeof(mz7_download_status),
+        "Consultando fontes Gecko...");
+    if(!id||strlen(id)!=6)return false;
+    for(n=0;n<6;n++)
+        if(!isalnum((unsigned char)id[n])){
+            snprintf(mz7_download_status,sizeof(mz7_download_status),
+                "Game ID invalido.");
+            return false;
+        }
+    if(net_init()<0){
+        snprintf(mz7_download_status,sizeof(mz7_download_status),
+            "Sem rede no Wii (net_init falhou).");
+        return false;
+    }
     ssl_init();
     snprintf(folder,sizeof(folder),"%s:/txtcodes",GetRootDevice());
-    f_mkdir_char(folder);
-    snprintf(path,sizeof(path),"%s/%.6s.txt",folder,id);
-    for(i=0;i<2;i++){
-        status=len=0;bytes=NULL;
-        snprintf(url,sizeof(url),formats[i],id);
-        if(!http_request(url,MZ7_MAX_TXT))continue;
-        if(!http_get_result(&status,&bytes,&len)){
-            if(bytes)free(bytes);continue;
-        }
-        /* Require the Gecko TXT header to match the requested Game ID. */
-        if(status==200&&bytes&&len>16&&len<MZ7_MAX_TXT &&
-           (!memcmp(bytes,id,6) ||
-            (len>19 && !memcmp(bytes,"\xef\xbb\xbf",3) &&
-             !memcmp(bytes+3,id,6))) &&
-           memchr(bytes,'\n',len)){
-            if(f_open_char(&f,path,FA_WRITE|FA_CREATE_ALWAYS)==FR_OK){
-                FRESULT result=f_write(&f,bytes,len,&wr);
-                f_close(&f);free(bytes);bytes=NULL;
-                if(result==FR_OK&&wr==len){net_deinit();return true;}
-            }
-        }
-        if(bytes)free(bytes);
+    fs=f_mkdir_char(folder);
+    if(fs!=FR_OK&&fs!=FR_EXIST){
+        snprintf(mz7_download_status,sizeof(mz7_download_status),
+            "Falha ao criar /txtcodes (FAT %d).",(int)fs);
+        net_deinit();
+        return false;
     }
-    net_deinit();return false;
+    snprintf(path,sizeof(path),"%s/%.6s.txt",folder,id);
+    for(n=0;n<3;n++){
+        status=len=0;bytes=NULL;
+        snprintf(url,sizeof(url),formats[n],id);
+        /* Always drain results: http_get_result frees the URL buffers
+         * even when http_request itself returned false. */
+        if(!http_request(url,MZ7_MAX_TXT)){
+            http_get_result(&status,&bytes,&len);
+            if(bytes){free(bytes);bytes=NULL;}
+            if(status>=300)server_status=status;
+            failed++;
+            continue;
+        }
+        http_get_result(&status,&bytes,&len);
+        if(status!=200||!bytes){
+            if(status)server_status=status;
+            if(bytes){free(bytes);bytes=NULL;}
+            failed++;
+            continue;
+        }
+        if(!MZ7_ValidRemoteTXT(bytes,len,id)){
+            invalid++;
+            free(bytes);bytes=NULL;
+            continue;
+        }
+        /* Verify before writing, so network/HTML errors NEVER replace the
+         * user's previously valid TXT. Only real Gecko TXT is accepted. */
+        wr=0;
+        if(f_open_char(&f,path,FA_WRITE|FA_CREATE_ALWAYS)!=FR_OK){
+            snprintf(mz7_download_status,sizeof(mz7_download_status),
+                "TXT valido, mas /txtcodes nao permite escrita.");
+            free(bytes);
+            net_deinit();
+            return false;
+        }
+        fs=f_write(&f,bytes,len,&wr);
+        f_close(&f);
+        free(bytes);bytes=NULL;
+        if(fs==FR_OK&&wr==len){
+            snprintf(mz7_download_status,sizeof(mz7_download_status),
+                "TXT %.6s salvo (%u bytes, fonte %d/3).",id,len,n+1);
+            net_deinit();
+            return true;
+        }
+        snprintf(mz7_download_status,sizeof(mz7_download_status),
+            "Falha ao gravar TXT (FAT %d, %u/%u).",
+            (int)fs,(unsigned int)wr,len);
+        net_deinit();
+        return false;
+    }
+    net_deinit();
+    if(invalid>0)
+        snprintf(mz7_download_status,sizeof(mz7_download_status),
+            "Servidor devolveu TXT invalido/sem codigos para %.6s.",id);
+    else if(server_status>=300)
+        snprintf(mz7_download_status,sizeof(mz7_download_status),
+            "Servidor HTTP %u; fontes alternativas indisponiveis.",server_status);
+    else
+        snprintf(mz7_download_status,sizeof(mz7_download_status),
+            "Falha rede/TLS/HTTP (%d fontes). Importe /txtcodes/%.6s.txt.",
+            failed,id);
+    return false;
 }
 static void MZ7_CheatsMenu(const gameinfo *g)
 {
@@ -226,7 +328,7 @@ static void MZ7_CheatsMenu(const gameinfo *g)
                     39,y+12,"[%c] %.51s",c->selected?'X':' ',c->name);
             }
             PrintFormat(12,0xBCC2CEFF,30,409,
-                "A Marcar/salvar   X Atualizar   B Sair");
+                "A Marcar  Y Todas/nenhuma  X Atualizar  B Sair");
         }else{
             MZ6_Panel(30,172,576,150,false);
             PrintFormat(14,0xE6E8EEFF,46,213,
@@ -235,7 +337,7 @@ static void MZ7_CheatsMenu(const gameinfo *g)
                 "Pressione X para baixar codigos online.");
         }
         PrintFormat(12,0xD0C9E4FF,34,426,"%.75s",status);
-        MZ5_RenderFooter("A Alternar  X Baixar/atualizar  B Voltar");
+        MZ5_RenderFooter("A Marcar  Y Todas/nenhuma  X Baixar TXT  B Voltar");
         GRRLIB_Render();ClearScreen();VIDEO_WaitVSync();FPAD_Update();
         if(Shutdown)LoaderShutdown();
         if(FPAD_Cancel(0)||FPAD_Start(0))break;
@@ -249,12 +351,34 @@ static void MZ7_CheatsMenu(const gameinfo *g)
                 if(have)MZ7_LoadSelectedCheats(id);
                 focus=0;
                 snprintf(status,sizeof(status),
-                    "%d codigos encontrados.",mz7_num_cheats);
+                    "%d codigos encontrados (%.65s)",mz7_num_cheats,
+                    mz7_download_status);
             }else snprintf(status,sizeof(status),
-                "Download indisponivel. Codigos existentes preservados.");
+                "%.104s",mz7_download_status);
             continue;
         }
         if(!have)continue;
+        if(FPAD_Y(0)){
+            int k,all=1,number=0;
+            for(k=0;k<mz7_num_cheats;k++)
+                if(!mz7_cheats[k].selected)all=0;
+            for(k=0;k<mz7_num_cheats;k++){
+                mz7_cheats[k].selected=!all;
+                if(!all)number++;
+            }
+            if(MZ7_WriteCheats(id)){
+                cfg.values[3]=number?1:2;
+                MZ5_WriteProfile(g,&cfg);
+                snprintf(status,sizeof(status),
+                    "%d codigos selecionados.",number);
+            }else{
+                for(k=0;k<mz7_num_cheats;k++)
+                    mz7_cheats[k].selected=all;
+                snprintf(status,sizeof(status),
+                    "Falha de escrita, selecao mantida.");
+            }
+            continue;
+        }
         if(FPAD_Up(0))focus=(focus+mz7_num_cheats-1)%mz7_num_cheats;
         if(FPAD_Down(0))focus=(focus+1)%mz7_num_cheats;
         if(FPAD_OK(0)){

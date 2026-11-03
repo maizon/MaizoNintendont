@@ -513,6 +513,8 @@ jobs:
           python3 tools/generate_pad_icons_v08.py source/loader/data
           python3 tools/integrate_v07.py source
           python3 tools/integrate_v07_cheats.py source
+          python3 tools/test_cheat_txt_runtime.py
+          python3 tools/test_offline_cheat_import.py
           python3 tools/integrate_v07_return.py source
           python3 tools/test_return_v07.py source
           python3 tools/test_return_dol_header.py
@@ -532,6 +534,9 @@ jobs:
           python3 tools/integrate_v09_visual.py source
           python3 tools/test_visual_v09.py source
           python3 tools/test_v09_runtime.py
+          python3 tools/integrate_v10_aurora.py source
+          python3 tools/test_v10_runtime.py
+          python3 -m py_compile tools/integrate_v10_aurora.py tools/test_v10_runtime.py tools/test_cheat_txt_runtime.py
           python3 -m py_compile tools/integrate_v09_visual.py tools/test_visual_v09.py tools/test_v09_runtime.py
           python3 -m unittest discover -s tools -p 'test_select_power.py' -v
           python3 -m py_compile tools/integrate_v08_hid.py tools/test_hid_v08.py
@@ -554,6 +559,6 @@ jobs:
       - name: Publicar Maizo 0.7 para teste no Wii
         uses: actions/upload-artifact@v4
         with:
-          name: Maizo-SELECT-USB-CI-necessita-forwarder-e-Wii
+          name: Maizo-Aurora-UI-Cheats-CI-nao-testado
           path: dist/
           if-no-files-found: error

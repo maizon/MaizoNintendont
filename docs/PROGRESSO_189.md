@@ -9,6 +9,13 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - Se um item bloquear os próximos dependentes, registrar e não declarar concluídos.
 - Não fazer force-push. UI grafite, controle USB e sem Modo CRT. Escopo: somente Nintendont.
 
+## Iteração Aurora v1.0 + conserto do download de cheats
+- Visuais: novo design Aurora fornecido pelo usuário, aproveitado como novo renderizador de Home/biblioteca e painéis; carrossel com interpolação cúbica de 20 quadros e arte em cache. **O Wii só pode desenhar 60 quadros por segundo se a saída estiver em 60 Hz; PAL50 permanece 50 fps**. Não afirmar 60 FPS estáveis sem medição física.
+- Cheat: múltiplas fontes, `http_get_result` obrigatório mesmo após falha HTTP para liberar recursos, validação explícita de TXT antes de gravar, erros de rede/HTTP/FAT no menu, verificação estrutural GCT, ativar/desativar tudo via Y.
+- **#100 e #101** implementados em código (sem Wii real); **#28** reformulado com smoothstep (sem Wii real). #87 e #103 apenas PARCIAIS. #27, #30 e #37 continuam PARCIAIS/PENDENTES porque precisão visual e animação completa exigem ajustes extras.
+- Os outros itens da lista **não foram automaticamente marcados como concluídos**. Melhorias não testadas em Wii ou sem implementação real não contam. Dependências de SELECT/forwarder e USB wireless continuam separadas.
+- Download online continua dependente da compatibilidade TLS/HTTP do IOS58 e da disponibilidade dos servidores; nem todos os jogos possuem cheats públicos.
+
 ## Correção da rota SELECT/retorno: ordem de desmontagem do FAT (03/11/2026)
 - **Bug encontrado**: `MZ_PrepareReturnStub()` era chamada após `CloseDevices()`, impedindo verificar `return_title.cfg` e `boot.dol` quando a partição já tinha sido desmontada.
 - **Correção de código**: a escolha do STUBHAXX e o Title ID do forwarder ocorrem agora ANTES de fechar o filesystem, mantendo fallback upstream.
@@ -59,7 +66,7 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 ### INTERFACE (27–46)
 
 - **27.** [PARCIAL — GX v0.8 EM CI] Refinar o carrossel horizontal para reproduzir melhor a referência visual escolhida.
-- **28.** [PARCIAL — GX v0.8 EM CI] Implementar animações de deslocamento entre capas.
+- **28.** [IMPLEMENTADO NO CÓDIGO v1.0 — WII PENDENTE] Implementar animações de deslocamento entre capas. VSync com 20 quadros cubic smoothstep; 60 FPS somente em saída 60 Hz.
 - **29.** [NECESSITA TESTE EM WII REAL — v0.9/CI A CONFIRMAR] Implementar transições suaves entre telas.
 - **30.** [PARCIAL — GX v0.8 EM CI] Criar efeito de destaque animado na capa selecionada.
 - **31.** [PARCIAL — GX v0.8 EM CI] Implementar rolagem automática de nomes longos.
@@ -124,7 +131,7 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - **84.** [PARCIAL (HERDADO, A AUDITAR)] Concluir indicador de progresso por arquivo.
 - **85.** [PENDENTE] Implementar estimativa de tempo restante.
 - **86.** [PENDENTE] Criar histórico de downloads.
-- **87.** [PENDENTE] Implementar verificação completa dos arquivos baixados.
+- **87.** [PARCIAL v1.0] Implementar verificação completa dos arquivos baixados. TXT Gecko rejeita HTML, ID divergente, código malformado e arquivos sem códigos; outras mídias pendentes.
 - **88.** [PENDENTE] Criar limpeza automática de arquivos temporários.
 - **89.** [PENDENTE] Permitir remover imagens individualmente.
 - **90.** [PENDENTE] Permitir substituir imagens manualmente.
@@ -140,10 +147,10 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - **97.** [PENDENTE] Criar pesquisa por nome de trapaça.
 - **98.** [PENDENTE] Organizar trapaças por categoria.
 - **99.** [PENDENTE] Exibir descrições completas.
-- **100.** [PENDENTE] Criar opção de ativar todas as trapaças.
-- **101.** [PENDENTE] Criar opção de desativar todas as trapaças.
+- **100.** [IMPLEMENTADO NO CÓDIGO v1.0 — WII PENDENTE] Criar opção de ativar todas as trapaças. Botão Y alterna seleção, grava GCT e perfil.
+- **101.** [IMPLEMENTADO NO CÓDIGO v1.0 — WII PENDENTE] Criar opção de desativar todas as trapaças. Mesmo botão Y, operação reversível com persistência.
 - **102.** [PENDENTE] Detectar possíveis conflitos entre códigos.
-- **103.** [PENDENTE] Implementar verificação avançada dos arquivos GCT.
+- **103.** [PARCIAL v1.0] Implementar verificação avançada dos arquivos GCT. Cabeçalho, rodapé e alinhamento verificados na leitura; análise semântica de conflitos permanece pendente.
 - **104.** [PENDENTE] Criar recuperação de downloads de códigos interrompidos.
 - **105.** [PENDENTE] Implementar atualização automática das listas de códigos.
 - **106.** [PENDENTE] Criar suporte a fontes alternativas configuráveis.
