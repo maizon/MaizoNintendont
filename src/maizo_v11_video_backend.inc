@@ -3,6 +3,7 @@
  * a 576-line XFB. No GameCube kernel video mode is modified here.
  * Modes: 0=Auto,1=NTSC480i,2=MPAL480i,3=PAL60,4=PAL50.
  */
+extern int mz11_vi_width;
 int MZ11_SetLoaderVideo(int mode)
 {
     GXRModeObj *target;
@@ -25,6 +26,12 @@ int MZ11_SetLoaderVideo(int mode)
     /* Maintain the application's fixed 640x480 GUI coordinate space.
        The PAL50 framebuffer scaler expands it to the VI height. */
     custom=*target;
+    if(mz11_vi_width){
+        /* VI output width is an actual hardware register setting. Keep the
+         * 640x480 GX coordinate system; this is NOT a decoder scaler. */
+        custom.viWidth=mz11_vi_width==2?720:704;
+        custom.viXOrigin=(720-custom.viWidth)/2;
+    }
     custom.fbWidth=640;
     custom.efbHeight=480;
     new0=SYS_AllocateFramebuffer(&custom);

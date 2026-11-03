@@ -69,6 +69,13 @@ core=core.replace(end,
   "    controlledbygui=1;\n"
   "    return 0;\n"
   "  }\n"+end,1)
+# During shutdown the cooperative cache worker can exit without ever
+# reaching LWP_SuspendThread. Do not wait forever for a terminated worker.
+# Normal playback retains the original suspend/wait ordering.
+wait_suspended="while(!CacheThreadSuspended())"
+assert core.count(wait_suspended)==1,core.count(wait_suspended)
+core=core.replace(wait_suspended,
+    "while(!mzmc_exit_requested && !CacheThreadSuspended())",1)
 mp.write_text(core)
 
 # Cooperatively stop WiiMC's original cache worker before joining it.

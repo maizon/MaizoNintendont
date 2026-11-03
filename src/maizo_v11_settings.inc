@@ -1,5 +1,5 @@
-/* Maizo v1.1: one unified, vertically scrolling settings page.
- * All legacy settings remain reachable; no hidden category submenus.
+/* One continuous settings list with visible groups and L/R group jumps.
+ * Every original loader action remains at its original index.
  */
 static void MZ11_UnifiedSettings(const gameinfo *gi,int count,int selected)
 {
@@ -14,13 +14,24 @@ static void MZ11_UnifiedSettings(const gameinfo *gi,int count,int selected)
       "Idioma e configuracoes originais", "Restaurar interface",
       "Informacoes dos modulos", "Sair das configuracoes"
     };
+    static const char *const category[]={
+      "CONTROLES", "VIDEO E VISUAL", "ARMAZENAMENTO",
+      "CAPAS E METADADOS", "BIBLIOTECA", "SISTEMA", "MODULOS"
+    };
+    static const int start[]={0,3,6,8,10,18,21};
     const int total=sizeof(names)/sizeof(names[0]);
-    int focus=0,first=0,i;
+    int focus=0,first=0,i,section;
     for(;;){
         MZ5_Frame("CONFIGURACOES");
         MZ10_Round(18,73,604,357,0x0B1120DFu);
-        PrintFormat(13,MZ10_INK,33,83,"TODAS AS CONFIGURACOES");
-        PrintFormat(11,MZ10_SOFT,498,87,"%d/%d",focus+1,total);
+        for(section=0;section<7;section++)
+            if(focus<start[section])break;
+        if(section>0)section--;
+        MZ10_Round(29,78,324,28,0x1B537FCFu);
+        PrintFormat(12,MZ10_INK,42,85,"%s",category[section]);
+        PrintFormat(11,MZ10_SOFT,460,86,"%d/%d - %d/%d",
+            section+1,7,focus+1,total);
+        GRRLIB_Rectangle(31,106,576*(section+1)/7,2,0x54C7E8FFu,true);
         if(focus<first)first=focus;
         if(focus>=first+9)first=focus-8;
         for(i=0;i<9&&first+i<total;i++){
@@ -29,10 +40,12 @@ static void MZ11_UnifiedSettings(const gameinfo *gi,int count,int selected)
             PrintFormat(12,row==focus?MZ10_INK:MZ10_SOFT,
                 44,y+6,"%.67s",names[row]);
         }
-        MZ5_RenderFooter("CIMA/BAIXO Navegar   A Abrir   B Voltar");
+        MZ5_RenderFooter("L/R Categorias   CIMA/BAIXO Opcoes   A Abrir   B Voltar");
         GRRLIB_Render();ClearScreen();VIDEO_WaitVSync();FPAD_Update();
         if(Shutdown)LoaderShutdown();
         if(FPAD_Cancel(0)||FPAD_Start(0))break;
+        if(FPAD_Left(0))focus=start[(section+6)%7];
+        if(FPAD_Right(0))focus=start[(section+1)%7];
         if(FPAD_Up(0))focus=(focus+total-1)%total;
         if(FPAD_Down(0))focus=(focus+1)%total;
         if(!FPAD_OK(0))continue;

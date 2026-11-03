@@ -3,6 +3,8 @@
  */
 extern int MZ11_SetLoaderVideo(int mode);
 static int mz11_video_loaded=0,mz11_video_mode=0;
+/* Extern to GRRLIB loader video backend. 0=default, 1=704, 2=720. */
+int mz11_vi_width=0;
 static void MZ11_SaveVideo(void)
 {
     FIL f;UINT wr=0;
@@ -10,6 +12,8 @@ static void MZ11_SaveVideo(void)
     u8 data[8]={'M','V','1','1',0,0,0,0};
     data[4]=(u8)mz11_video_mode;
     data[5]=(u8)(data[4]^0xB7);
+    data[6]=(u8)mz11_vi_width;
+    data[7]=(u8)(data[6]^0xB7);
     MZ5_Dir();
     MZ5_Path(path,sizeof(path),"video11.bin");
     if(f_open_char(&f,path,FA_WRITE|FA_CREATE_ALWAYS)==FR_OK){
@@ -30,63 +34,88 @@ static void MZ11_LoadVideo(void)
        f_read(&f,data,sizeof(data),&rd)==FR_OK &&
        rd==sizeof(data) && !memcmp(data,"MV11",4) &&
        data[4]<=4 && data[5]==(u8)(data[4]^0xB7))
+    {
         mz11_video_mode=data[4];
+        /* Previously unused bytes 6/7 were both zero: backwards compatible. */
+        if(data[6]<=2 &&
+           ((data[6]==0 && data[7]==0) ||
+            data[7]==(u8)(data[6]^0xB7)))
+            mz11_vi_width=data[6];
+    }
     f_close(&f);
-    if(mz11_video_mode && MZ11_SetLoaderVideo(mz11_video_mode)<0)
+    if((mz11_video_mode || mz11_vi_width) &&
+       MZ11_SetLoaderVideo(mz11_video_mode)<0){
         mz11_video_mode=0;
+        mz11_vi_width=0;
+    }
 }
+/* No hidden video width switch: mode, width and preview are on one page. */
 static void MZ11_VideoMenu(void)
 {
-    static const char *const label[]={
+    static const char *const labels[]={
       "Automatico (console)","NTSC 480i / 60 Hz",
       "PAL-M 480i / 60 Hz","PAL60 480i / 60 Hz",
       "PAL50 576i / 50 Hz"
     };
+    static const char *const widths[]={"Original do modo","704 pixels","720 pixels"};
     int choice=mz11_video_mode;
     int i;
     for(;;){
-        MZ5_Frame("VIDEO DO LOADER");
-        MZ10_Round(23,85,595,331,0x0B1120DFu);
-        PrintFormat(12,MZ10_SOFT,36,96,
-             "Apenas a interface Maizo - jogos mantem suas configuracoes.");
-        for(i=0;i<5;i++){
-            int y=137+i*49;
-            if(i==choice)MZ10_Round(36,y,565,41,0x258BB0CCu);
-            PrintFormat(14,i==choice?MZ10_INK:MZ10_SOFT,
-                        49,y+12,"%.45s",label[i]);
+        MZ5_Frame("VIDEO E RESOLUCAO");
+        MZ10_Round(23,79,595,347,0x0B1120DFu);
+        PrintFormat(12,MZ10_SOFT,36,91,
+             "Video da interface MAIZO - nao altera jogos GameCube.");
+        PrintFormat(11,MZ10_DIM,36,108,
+             "Largura VI: sinal analogico, nao pixels do arquivo.");
+        for(i=0;i<6;i++){
+            int y=130+i*44;
+            if(i==choice)MZ10_Round(36,y,565,39,0x258BB0CCu);
+            if(i==5)
+                PrintFormat(14,i==choice?MZ10_INK:MZ10_SOFT,
+                            49,y+10,"Largura VI: %s",widths[mz11_vi_width]);
+            else
+                PrintFormat(14,i==choice?MZ10_INK:MZ10_SOFT,
+                            49,y+10,"%.45s",labels[i]);
         }
-        MZ5_RenderFooter("CIMA/BAIXO Modo   A Testar   B Voltar");
+        MZ5_RenderFooter("CIMA/BAIXO Escolher   A Testar   B Voltar");
         GRRLIB_Render();ClearScreen();VIDEO_WaitVSync();FPAD_Update();
         if(Shutdown)LoaderShutdown();
         if(FPAD_Cancel(0)||FPAD_Start(0))break;
-        if(FPAD_Up(0))choice=(choice+4)%5;
-        if(FPAD_Down(0))choice=(choice+1)%5;
+        if(FPAD_Up(0))choice=(choice+5)%6;
+        if(FPAD_Down(0))choice=(choice+1)%6;
         if(FPAD_OK(0)){
-            int old=mz11_video_mode,confirmed=0,frame,max;
-            if(choice==old)continue;
-            if(MZ11_SetLoaderVideo(choice)<0){
+            int oldmode=mz11_video_mode,oldwidth=mz11_vi_width;
+            int newmode=choice==5?oldmode:choice;
+            int newwidth=choice==5?(oldwidth+1)%3:oldwidth;
+            int confirmed=0,frame,max=newmode==4?500:600;
+            if(newmode==oldmode && newwidth==oldwidth)continue;
+            /* A failed preview must never persist an unusable VI mode. */
+            mz11_vi_width=newwidth;
+            if(MZ11_SetLoaderVideo(newmode)<0){
+                mz11_vi_width=oldwidth;
                 MZ5_Confirm("VIDEO","Nao foi possivel alocar framebuffer.");
                 continue;
             }
-            max=choice==4?500:600;
             for(frame=0;frame<max;frame++){
                 MZ5_Frame("CONFIRMAR VIDEO");
-                PrintFormat(18,MZ10_INK,48,180,
+                PrintFormat(17,MZ10_INK,39,177,
                     "Imagem visivel? Pressione A para manter.");
-                PrintFormat(14,MZ10_SOFT,49,233,
+                PrintFormat(14,MZ10_SOFT,44,229,
                     "Reversao automatica em %d s",(max-frame+49)/50);
-                MZ5_RenderFooter("A Confirmar  B Cancelar");
+                MZ5_RenderFooter("A Confirmar   B Reverter");
                 GRRLIB_Render();ClearScreen();VIDEO_WaitVSync();FPAD_Update();
                 if(Shutdown)LoaderShutdown();
                 if(FPAD_OK(0)){confirmed=1;break;}
                 if(FPAD_Cancel(0)||FPAD_Start(0))break;
             }
             if(confirmed){
-                mz11_video_mode=choice;MZ11_SaveVideo();
+                mz11_video_mode=newmode;
+                MZ11_SaveVideo();
             }else{
-                if(MZ11_SetLoaderVideo(old)<0)
+                mz11_vi_width=oldwidth;
+                if(MZ11_SetLoaderVideo(oldmode)<0)
                     MZ11_SetLoaderVideo(0);
-                choice=old;
+                choice=oldmode;
             }
         }
     }

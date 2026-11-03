@@ -13,6 +13,9 @@ static int mzmc_saved_callbacks=0;
 static void (*mzmc_prev_gx_callback)(void)=NULL;
 static void (*mzmc_prev_vi_callback)(u32)=NULL;
 static int mzmc_playback_active=0;
+/* Retain the last error for the GUI after module->close(). */
+static int mzmc_last_os_errno=0;
+static char mzmc_last_path[320]={0};
 
 static void MZMC_DrawDone(void)
 {
@@ -96,29 +99,55 @@ static MZ_MediaResult MZMC_ModuleInit(const MZ_MediaHostV1 *host)
 }
 static MZ_MediaResult MZMC_ModuleOpen(const char *path)
 {
-    FILE *check;
+    FILE *check=NULL;
+    char libfat_path[320];
+    const char *opened_path=path;
+    const char *colon;
     int usb,n,started=0,stopped=0;
+    int path_length;
     MZ_MediaResult result=MZ_MEDIA_OK;
-    if(!path)return MZ_MEDIA_IO;
+    mzmc_last_os_errno=0;
+    mzmc_last_path[0]=0;
+    if(!path)return MZ_MEDIA_FILE_FAILED;
     if(!strncmp(path,"usb:",4))usb=1;
     else if(!strncmp(path,"sd:",3))usb=0;
-    else return MZ_MEDIA_IO;
-    /* Nintendont may already own the libfat devoptab for this volume.
-     * Never unmount an existing mount: it belongs to the loader, and
-     * removing it here can break game selection after media playback.
-     * Only create and later release a mount when fopen needs one. */
+    else return MZ_MEDIA_FILE_FAILED;
+    /* The browser uses FatFs for "usb:" and "sd:". MPlayer uses
+     * newlib open()/fopen(), which requires a libfat devoptab. Never
+     * assume successful FatFs scanning means POSIX open is possible.
+     * Prefer an already-registered devoptab if one really opens the file.
+     * Otherwise use the numbered names from the original WiiMC (usb1/sd1)
+     * to avoid removing Nintendont's own device during cleanup. */
     mzmc_libfat_mount=-1;
+    colon=strchr(path,':');
+    path_length=snprintf(libfat_path,sizeof(libfat_path),"%s%s",
+                         usb?"usb1":"sd1",colon);
+    if(path_length<0 || path_length>=(int)sizeof(libfat_path))
+        return MZ_MEDIA_FILE_FAILED;
     check=fopen(path,"rb");
     if(!check){
-        if(!MZMC_MountLibFat(usb))return MZ_MEDIA_IO;
-        mzmc_libfat_mount=usb;
-        check=fopen(path,"rb");
+        opened_path=libfat_path;
+        check=fopen(opened_path,"rb");
         if(!check){
-            MZMC_UnmountLibFat(usb);
-            mzmc_libfat_mount=-1;
-            return MZ_MEDIA_IO;
+            if(!MZMC_MountLibFat(usb)){
+                mzmc_last_os_errno=errno;
+                snprintf(mzmc_last_path,sizeof(mzmc_last_path),"%s",opened_path);
+                return MZ_MEDIA_MOUNT_FAILED;
+            }
+            mzmc_libfat_mount=usb;
+            check=fopen(opened_path,"rb");
+            if(!check){
+                mzmc_last_os_errno=errno;
+                snprintf(mzmc_last_path,sizeof(mzmc_last_path),"%s",opened_path);
+                MZMC_UnmountLibFat(usb);
+                mzmc_libfat_mount=-1;
+                return MZ_MEDIA_FILE_FAILED;
+            }
         }
     }
+    /* Pass precisely the path that newlib successfully opened to the
+     * *original* MPlayer. Never pass the FatFs-only path by accident. */
+    snprintf(mzmc_last_path,sizeof(mzmc_last_path),"%s",opened_path);
     fclose(check);
     /* Original SSLC backend requires allocated Y/U/V textures in MEM2. */
     if(!AddMem2Area(4*1024*1024,MEM2_VIDEO)){
@@ -170,7 +199,7 @@ static MZ_MediaResult MZMC_ModuleOpen(const char *path)
         usleep(10000);
     if(!mzmc_at_idle)return MZ_MEDIA_BAD_STATE;
     /* This is the ORIGINAL WiiMC's MPlayer control API. */
-    wiiLoadFile((char *)path,NULL);
+    wiiLoadFile((char *)opened_path,NULL);
 
     for(n=0;;n++){
         MZ_MediaInput input;
@@ -188,9 +217,9 @@ static MZ_MediaResult MZMC_ModuleOpen(const char *path)
         if(keys&MZ_MEDIA_BTN_PREV)wiiRewind();
         if(wiiIsPlaying())started=1;
         if(started&&!wiiIsPlaying())break;
-        if(mzmc_player_finished){result=MZ_MEDIA_IO;break;}
+        if(mzmc_player_finished){result=MZ_MEDIA_PLAYER_EXITED;break;}
         /* Stop failing tracks without leaving the user on a blank screen. */
-        if(!started && n>600){result=MZ_MEDIA_UNSUPPORTED;break;}
+        if(!started && n>600){result=MZ_MEDIA_PLAYER_TIMEOUT;break;}
     }
     if(stopped || started)controlledbygui=2;
     return result;
