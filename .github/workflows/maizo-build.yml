@@ -549,6 +549,7 @@ jobs:
           python3 tools/test_v13_video.py
           python3 tools/test_v14_media_nav.py
           python3 tools/test_mzmc_bridge.py
+          python3 tools/test_mzmc_fatfs_runtime.py
           python3 tools/test_v11_runtime.py
           python3 tools/test_v11_media.py
           python3 -m py_compile tools/integrate_v11.py tools/integrate_v11_controls.py tools/integrate_v11_cheats.py tools/test_v11_runtime.py
