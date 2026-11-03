@@ -109,7 +109,7 @@ s=once(s,
     "static void MZ5_QuickMenu(const gameinfo *gi,int count,int selected)",
     functions+"\nstatic void MZ5_QuickMenu(const gameinfo *gi,int count,int selected)")
 s=once(s,
-    '        "Restaurar visual v0.7","Sair das configuracoes"',
+    '"Restaurar visual v0.7","Sair das configuracoes"',
     '        "Restaurar visual v0.7","Sair das configuracoes",\n'
     '        "Ajustes visuais v0.8"')
 s=once(s,
