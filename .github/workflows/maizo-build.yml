@@ -547,6 +547,7 @@ jobs:
           python3 tools/generate_native_avi_demo.py
           python3 tools/test_v12_native.py
           python3 tools/test_v13_video.py
+          python3 tools/test_v14_media_nav.py
           python3 tools/test_v11_runtime.py
           python3 tools/test_v11_media.py
           python3 -m py_compile tools/integrate_v11.py tools/integrate_v11_controls.py tools/integrate_v11_cheats.py tools/test_v11_runtime.py
@@ -575,10 +576,10 @@ jobs:
           python3 tools/package_v13.py
           test -s dist/apps/MaizoNintendont/boot.dol
           test -s dist/media/videos/maizo_avi_rgb_demo.avi
-          test -s dist/MaizoNintendont-v1.3-AVI-NATIVE-PREVIEW.zip
-      - name: Publicar player AVI nativo (sem codec WiiMC)
+          test -s dist/MaizoNintendont-v1.4-MEDIA-NAV-FIX-PREVIEW.zip
+      - name: Publicar media navegavel e AVI nativo (WiiMC ainda nao integrado)
         uses: actions/upload-artifact@v4
         with:
-          name: Maizo-v13-Native-AVI-Video-PREVIEW
+          name: Maizo-v14-Media-Nav-Fix-AVI-PREVIEW
           path: dist/
           if-no-files-found: error

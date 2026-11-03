@@ -16,7 +16,7 @@ for fn in ("boot.dol","icon.png"):
 (app/"meta.xml").write_text("""<?xml version="1.0" encoding="UTF-8"?>
 <app version="1">
 <name>MaizoNintendont</name><coder>Maizon</coder>
-<version>1.3-preview</version>
+<version>1.4-media-nav-preview</version>
 <short_description>GameCube + video AVI RGB nativo</short_description>
 <long_description>Player AVI RGB24/32 integrado sem audio; H264/MP4 ainda nao suportados.</long_description>
 </app>
@@ -24,7 +24,7 @@ for fn in ("boot.dol","icon.png"):
 (app/"README-VIDEO-NATIVO.txt").write_text("""MAIZONINTENDONT - VIDEO NATIVO EXPERIMENTAL (SEM AUDIO)
 Motor em processo: formato AVI nao comprimido 24 ou 32-bit (DIB/BI_RGB).
 Resolucao maxima 480x360. Fluxo de video numero 00. Requer AVI RGB sem compressao.
-Controles: A pausar/continuar, B sair (retorna a Media), Start pausar.
+Controles: R/L abre ou fecha Media, A pausar/continuar, B sair.\nAo selecionar video, A abre o AVI nativo dentro do Maizo.\nSe a biblioteca ficar vazia, confirme a pasta media/videos na raiz do dispositivo.
 USB: utiliza FPAD/HID do Nintendont; receptores nao reconhecidos
 continuam sem garantia de suporte.
 Nao ha codec WiiMC, MP4, H264, MKV nem reproducao de audio ainda.
@@ -37,7 +37,7 @@ Ainda nao testado em Wii fisico.
 """,encoding="utf-8")
 demo=base/"media"/"videos"/"maizo_avi_rgb_demo.avi"
 assert demo.stat().st_size>100000
-out=base/"MaizoNintendont-v1.3-AVI-NATIVE-PREVIEW.zip"
+out=base/"MaizoNintendont-v1.4-MEDIA-NAV-FIX-PREVIEW.zip"
 with zipfile.ZipFile(out,"w",compression=zipfile.ZIP_DEFLATED,
                      compresslevel=6) as z:
     for root in (base/"apps",base/"controllers",base/"media"):

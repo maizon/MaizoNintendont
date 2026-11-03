@@ -27,14 +27,17 @@ s=q.read_text()
 old="if( FPAD_Cancel(0) )"
 assert s.count(old)==1,s.count(old)
 s=s.replace(old,
-"""if( FPAD_Cancel(0) && ctx.menuMode == 0 && !mz11_dashboard )
+"""if( !mz11_dashboard && ctx.menuMode == 0 && FPAD_Cancel(0) )
         {
             MZ5_QuickMenu(gi,gamecount,
                 ctx.games.posX+ctx.games.scrollX);
             ctx.redraw=true;
             continue;
         }
-        if( FPAD_Cancel(0) && !mz11_dashboard )""",1)
+        /* Check dashboard BEFORE calling FPAD_Cancel: FPAD_Cancel consumes
+           the B button by setting SLock, even if the rest of && is false.
+           The old order swallowed B in the Media browser. */
+        if( !mz11_dashboard && ctx.menuMode != 0 && FPAD_Cancel(0) )""",1)
 # Keep old advanced settings reachable through explicit unified menu entry.
 q.write_text(s)
 print("Unified settings: B from Games, all options on one scrolling page")

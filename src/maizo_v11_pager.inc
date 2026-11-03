@@ -7,7 +7,8 @@ static void MZ11_MediaScan(void)
     FILINFO entry;
     FRESULT result;
     int indexed=0,found=0,i;
-    const char *roots[]={"usb","sd"};
+    /* Prefer the mounted device selected in Maizo before fallback. */
+    const char *roots[]={GetRootDevice(),UseSD?"usb":"sd"};
     mz11_media_loaded=1;
     mz11_media_count=0;
     if(!mz11_media_path[0]){

@@ -40,8 +40,19 @@ assert text.count(anchor)==1
 text=text.replace(anchor,anchor+r"""
     bool left=FPAD_MaizoL(),right=FPAD_MaizoR();
     if(left||right){
+        /* Fix R/L blank panel: this function returns before the normal
+           MZ5_DrawLibrary(ctx) call. Draw the active screen now, before
+           SelectGame() commits the GX buffer. */
         mz11_dashboard^=1;
-        if(mz11_dashboard)mz11_media_loaded=0;
+        if(mz11_dashboard){
+            mz11_media_loaded=0;
+            mz11_media_depth=0;
+            mz11_media_page=0;
+            mz11_media_path[0]=0;
+            MZ11_DrawMedia();
+        }else{
+            MZ5_DrawLibrary(ctx);
+        }
         ctx->redraw=true;
         return false;
     }
@@ -57,7 +68,13 @@ text=text.replace(anchor,anchor+r"""
             else mz11_dashboard=0;
             changed=true;
         }
-        if(changed)ctx->redraw=true;
+        if(changed||ctx->redraw){
+            /* Media list and returning library must repaint explicitly.
+               They otherwise disappear when the old framebuffer clears. */
+            if(mz11_dashboard)MZ11_DrawMedia();
+            else MZ5_DrawLibrary(ctx);
+            ctx->redraw=true;
+        }
         return false;
     }
 """,1)
