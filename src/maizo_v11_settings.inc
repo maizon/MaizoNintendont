@@ -40,7 +40,7 @@ static void MZ11_UnifiedSettings(const gameinfo *gi,int count,int selected)
         if(focus==0)MZ5_Keymapper();
         if(focus==1)MZ5_Diagnostics();
         if(focus==2)MZ7_ProfileMenu();
-        if(focus==3)MZ_OptionsUi(gi,count);
+        if(focus==3)MZ11_VideoMenu();
         if(focus==4||focus==5)MZ8_VisualMenu();
         if(focus==6)MZ5_Storage();
         if(focus==7&&selected>=0&&selected<count)
@@ -76,13 +76,6 @@ static void MZ11_UnifiedSettings(const gameinfo *gi,int count,int selected)
                 MZ7_Save();MZ_ReleaseTextures();
             }
         }
-        if(focus==21){
-            char message[120];
-            MZ11_ScanModules();
-            snprintf(message,sizeof(message),
-              "%d modulo(s) detectado(s). Execucao ainda indisponivel.",
-              mz11_module_count);
-            MZ5_Confirm("MODULOS",message);
-        }
+        if(focus==21)MZ11_ModuleMenu();
     }
 }

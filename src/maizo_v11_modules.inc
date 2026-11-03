@@ -33,7 +33,7 @@ static void MZ11_ScanModules(void)
                         roots[r],name)>=(int)sizeof(path))continue;
             if(f_open_char(&boot,path,FA_READ|FA_OPEN_EXISTING)!=FR_OK)
                 continue;
-            if(f_size(&boot)<256||f_size(&boot)>16*1024*1024){
+            if(f_size(&boot)<256||f_size(&boot)>12u*1024u*1024u){
                 f_close(&boot);continue;
             }
             snprintf(mz11_modules[mz11_module_count].id,32,"%s",name);
@@ -43,5 +43,25 @@ static void MZ11_ScanModules(void)
             mz11_module_count++;
         }
         f_closedir(&dir);
+    }
+    /* WiiMC's upstream runtime has hard-coded apps/wiimc resources.
+       Keep its complete directory intact, instead of relocating its DOL. */
+    if(mz11_module_count<MZ11_MODULE_LIMIT){
+        for(r=0;r<2;r++){
+            const char *root=r?"usb":"sd";
+            char path[192];FIL f;
+            snprintf(path,sizeof(path),"%s:/apps/wiimc/boot.dol",root);
+            if(f_open_char(&f,path,FA_READ|FA_OPEN_EXISTING)!=FR_OK)
+                continue;
+            if(f_size(&f)>=256 && f_size(&f)<=12u*1024u*1024u){
+                MZ11_Module *mod=&mz11_modules[mz11_module_count++];
+                snprintf(mod->id,sizeof(mod->id),"wiimc-sslc");
+                snprintf(mod->path,sizeof(mod->path),"%s",path);
+                mod->size=f_size(&f);
+                f_close(&f);
+                break;
+            }
+            f_close(&f);
+        }
     }
 }
