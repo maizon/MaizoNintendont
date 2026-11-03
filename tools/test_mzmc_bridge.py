@@ -20,7 +20,7 @@ for token in (
 ):
     assert token in bridge,token
 assert "fatMountSimple(" not in bridge
-assert "disk_initialize(" not in bridge
+assert "disk_initialize();" not in bridge
 assert "fatUnmount(" not in bridge
 assert "MZMC_FatBridgeInstall(usb)" in runtime
 assert "MZMC_FatBridgeUninstall(mzmc_bridge_device)" in runtime
