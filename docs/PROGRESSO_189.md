@@ -288,3 +288,11 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - A compilação CI é evidência de build, não de compatibilidade real do Wii.
 - Patches de retorno exigem forwarder completo e instalado; sem ele Nintendont cai no comportamento anterior. Verificar USB/SD, validação de canal e restauração de estado ao executar no console.
 - A principal tarefa pendente continua sendo **1. SELECT → retorno direto ao Maizo**, com 5 dos 189 itens compilados em CI, ainda sujeitos a validação Wii real.
+
+## Execução seguinte — endurecimento do retorno (03/11/2026)
+- Primeiro item pendente: **1**; intervalo trabalhado **1–1**. Status **PARCIAL**, não concluído.
+- Produção: `tools/integrate_v07_return.py` agora rejeita arquivos maiores que 4 KiB que não tenham cabeçalho DOL minimamente coerente (seção de texto dentro do arquivo e ponto de entrada não nulo), evitando selecionar forwarder evidentemente inválido.
+- Teste de regressão: `tools/test_return_v07.py` exige as novas verificações no loader gerado.
+- Commits: https://github.com/maizon/MaizoNintendont/commit/7a0b015068a690c5779ca0e3b4eb891d534dcbf5 e https://github.com/maizon/MaizoNintendont/commit/928d03fc04e612ade5d8f3cd3dd63e77e393eaeb
+- CI do último commit: nenhuma execução/status disponível no momento da consulta; **não** declarar teste ou build aprovado.
+- Bloqueio: SELECT no runtime GameCube, shutdown seguro, forwarder instalado e validação em Wii real ainda faltam. Próximo item: **1**. Concluídos nesta execução: **0**; acumulado comprovado anteriormente: **5/189**, sem teste físico.
