@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Real, linked WiiMC-SSLC v3 MPlayer/FFmpeg symbols, NO executable chainloading.
-This experimental test deliberately calls mplayer_main only for unreachable
-internal debug category 99 until the player lifecycle is safe to enter.
+The production path uses the original MPlayer worker rather than the AVI prototype.
 """
 from pathlib import Path
 import sys, shutil
@@ -9,7 +8,7 @@ base=Path(sys.argv[1])
 mk=base/"loader/Makefile"
 s=mk.read_text()
 assert "LIBS\t:= -lfreetype" in s
-s=s.replace("LIBS\t:= -lfreetype", "LIBS\t:= -lmplayerwii -lavformat -lavcodec -lswscale -lavutil -liconv -lfreetype",1)
+s=s.replace("LIBS\t:= -lfreetype", "LIBS\t:= -lmplayerwii -lavformat -lavcodec -lswscale -lavutil -liconv -lfat -lfreetype",1)
 anchor="\t\t\t\t\t-L$(LIBOGC_LIB)"
 assert anchor in s
 extras=["portlibs" ,"source/mplayer","source/mplayer/ffmpeg/libavcodec","source/mplayer/ffmpeg/libavformat","source/mplayer/ffmpeg/libavutil","source/mplayer/ffmpeg/libswscale"]
@@ -17,17 +16,50 @@ s=s.replace(anchor,anchor+" \\\n"+ " \\\n".join("\t\t\t\t\t-L$(CURDIR)/../wiimc3
 mk.write_text(s)
 for fn in ('mem2_manager.c','mem2_manager.h'):
     shutil.copyfile(base/'wiimc3/source/utils'/fn, base/'loader/source'/fn)
+# Compiler-probed original WiiMC core, backed by MAIZO GX and HID.
+shutil.copyfile(base/'wiimc3/source/utils/mem2_manager.h',
+                base/'loader/include/mem2_manager.h')
+shutil.copyfile('src/maizo_wiimc3_libfat_mount.c',
+                base/'loader/source/mzmc_fatmount.c')
+
 p=base/"loader/include/maizo_v05_impl.h"
 s=p.read_text()
-a="static void MZ12_RunSelectedMedia(int category)\n{"
-assert s.count(a)==1
-s=s.replace(a,"extern const char _ctype_[];\nchar *__ctype_ptr__=(char *)_ctype_;\nbool use32kHz=false;\nunsigned char useDumbRP=1;\nint sync_interlace=0;\nvoid SetLastDVDMotorTime(void){}\nvoid SetMplTiledOff(void){}\nvoid SetInterlaceOff(void){}\nbool CacheThreadSuspended(void){return true;}\nvoid ResumeCacheThread(void){}\nbool WakeupUSB(void){return true;}\nbool StartDVDMotor(void){return false;}\nvoid SetMPlayerSettings(void){}\nbool FindNextFile(bool load){(void)load;return false;}\nGXRModeObj *vmode=0;\nbool DisableVideoImg(void){return true;}\nvoid SetBufferingStatus(int state){(void)state;}\nbool need_wait=false;\nbool flip_pending=false;\nbool point_on=false;\nbool safe_gc=false;\nunsigned char whichfb=0;\nint DrawMPlayerGui(void){return 0;}\nvoid SetInterlace(void){}\nvoid SetMplTiled(void){}\nvoid TakeScreenshot(void){}\nvoid ShutdownGui(void){}\nint embedded_pic=0;\nint getMESS=0,getWeird=0,waitReload=0,cntReconnect=0;\nunsigned char *font_mem=NULL,*mono_mem=NULL;\nunsigned font_mem_size=0,mono_mem_size=0;\nint have_mono=0,subtitleFontFound=0;\nvolatile int mzmc_progress_done=0,mzmc_progress_total=0;\nvoid ShowProgress(const char *msg,int done,int total)\n{(void)msg;mzmc_progress_done=done;mzmc_progress_total=total;}\nextern int mplayer_main(void);\n"+a+"\n    if(category==99)mplayer_main();\n",1)
-sub=Path("src/maizo_wiimc3_subtitle_bridge.inc").read_text()
-needle="extern int mplayer_main(void);"
-assert s.count(needle)==1
-s=s.replace(needle,sub+"\n"+needle,1)
-# Link the ORIGINAL SSLC 3.0 font for the bundled libass renderer.
-# Never embed a second executable; this assembler object is just TTF data.
+anchor="static const MZ_MediaModuleV1 *MZ12_GetMediaModule(int category)"
+assert s.count(anchor)==1
+host=Path("src/maizo_wiimc3_host.inc").read_text()
+subtitle=Path("src/maizo_wiimc3_subtitle_bridge.inc").read_text()
+runtime=Path("src/maizo_wiimc3_runtime.inc").read_text()
+s=s.replace(anchor,host+"\n"+subtitle+"\n"+runtime+"\n"+anchor,1)
+old="return category==2?&mz12_photo_module:(category==0?&mz13_avi_module:NULL);"
+assert s.count(old)==1,(old,s.count(old))
+s=s.replace(old,
+    "return category==2?&mz12_photo_module:"
+    "((category==0||category==1)?&mzmc_wiimc3_module:NULL);",1)
+p.write_text(s)
+
+# Rebuild only the original MPlayer main object so its thread can exit
+# when the owner MAIZO GUI requests shutdown. Avoid orphan PPC workers
+# before loading Nintendont GameCube kernel into MEM2.
+mp=base/"wiimc3/source/mplayer/mplayer.c"
+core=mp.read_text()
+tag='#include "config.h"'
+assert core.count(tag)==1
+core=core.replace(tag,tag+"\n#ifdef GEKKO\n"
+    "volatile int mzmc_exit_requested=0;\n"
+    "volatile int mzmc_at_idle=0;\n#endif\n",1)
+idle="do \n{\n  usleep(50000);"
+assert core.count(idle)==1,core.count(idle)
+core=core.replace(idle,"do \n{\n  mzmc_at_idle=1;\n  usleep(50000);",1)
+end="}while (!filename);"
+assert core.count(end)==1,core.count(end)
+core=core.replace(end,
+  "  if(mzmc_exit_requested && !filename){\n"
+  "    controlledbygui=1;\n"
+  "    return 0;\n"
+  "  }\n"+end,1)
+mp.write_text(core)
+
+# Use the upstream SSLC font's exact original bytes.
 font=base/"loader/source/mzmc_font.S"
 font.write_text('''    .section .rodata
     .balign 32
@@ -37,5 +69,4 @@ font_ttf:
     .incbin "/work/wiimc3/source/fonts/font.ttf"
     .size font_ttf, .-font_ttf
 ''')
-p.write_text(s)
-print("Experimental MPlayer symbols referenced and original WiiMC archives in loader link chain")
+print("Native SSLC MPlayer/FFmpeg port configured: GX/AI, HID, FAT mounts, worker cleanup; no DOL handoff")

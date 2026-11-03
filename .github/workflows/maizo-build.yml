@@ -575,9 +575,15 @@ jobs:
             make -j2
             make install
           '
-      - name: Experimentar vinculo estatico do MPlayer original ao MAIZO
+      - name: Vincular WiiMC-SSLC 3.0 original ao MAIZO
         run: |
           python3 tools/probe_wiimc3_link.py source
+          docker run --rm -v "$PWD/source:/work" -w /work devkitpro/devkitppc:20210619 sh -ec '
+            cd /work/wiimc3/source/mplayer
+            make -f Makefile mplayer.o
+            /opt/devkitpro/devkitPPC/bin/powerpc-eabi-ar r libmplayerwii.a mplayer.o
+            /opt/devkitpro/devkitPPC/bin/powerpc-eabi-ranlib libmplayerwii.a
+          '
       - name: Compilar com toolchain historica devkitPro
         run: |
           docker run --rm -v "$PWD/source:/work" -w /work devkitpro/devkitppc:20210619 sh -c 'make forced'
