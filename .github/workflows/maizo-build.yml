@@ -523,6 +523,8 @@ jobs:
           python3 tools/test_visual_v08.py source
           python3 tools/integrate_v08_icons.py source
           python3 tools/test_icons_v08.py source
+          python3 tools/integrate_v08_padprofile.py source
+          python3 tools/test_padprofile_v08.py source
           python3 -m py_compile tools/integrate_v08_hid.py tools/test_hid_v08.py
           python3 -m py_compile tools/integrate_v07.py tools/integrate_v07_cheats.py tools/generate_assets_v07.py tools/package_v07.py
       - name: Compilar com toolchain historica devkitPro

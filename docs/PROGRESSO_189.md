@@ -88,10 +88,10 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - **58.** [PARCIAL — ICONES v0.8 EM CI] Adicionar ícones modernos ao gerenciador de downloads.
 - **59.** [PARCIAL — ICONES v0.8 EM CI] Adicionar ícones modernos ao gerenciador de controles.
 - **60.** [PENDENTE] Adicionar ícones modernos às mensagens e notificações.
-- **61.** [PENDENTE] Detectar automaticamente o perfil visual associado ao controle conectado.
+- **61.** [PARCIAL — PERFIS DE ICONES EM CI] Detectar automaticamente o perfil visual associado ao controle conectado.
 - **62.** [PARCIAL (HERDADO, A AUDITAR)] Salvar um perfil visual independente para cada controle USB.
-- **63.** [PENDENTE] Implementar pré-visualização dos perfis de controle.
-- **64.** [PENDENTE] Permitir personalizar os botões de navegação apresentados na interface.
+- **63.** [PARCIAL — PERFIS DE ICONES EM CI] Implementar pré-visualização dos perfis de controle.
+- **64.** [PARCIAL — PERFIS DE ICONES EM CI] Permitir personalizar os botões de navegação apresentados na interface.
 
 ### IMAGENS (65–92)
 
@@ -272,6 +272,11 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - Ícones Lucide existentes 4 → 9, com SVG adicional e licença original preservada; utilizados em telas de busca, imagens, controles e trapaças.
 - #54 (Kenney Input Prompts específico) continua pendente: a implementação usa desenhos próprios, sem fingir dependência Kenney.
 - #60 (ícones em todas as notificações) ainda não concluído. Todos esses itens exigem avaliação em Wii real.
+
+## Sessão 2 — perfis visuais por VID/PID
+- Código `src/maizo_padprofile_v08.inc` + `tools/integrate_v08_padprofile.py`: sugestões visuais de fabricantes Sony/Microsoft, GameCube adapter Nintendo e genéricos, sem mudar mapeamento USB.
+- Dados salvos em `pad_<VID>_<PID>.bin` no dispositivo; exibição de ícones ou letras, pré-visualização dos quatro botões em cada perfil. Apenas dispositivos efetivamente enumerados possuem VID/PID.
+- Itens 61–64 permanecem PARCIAIS até confirmação de conexão/reconexão no Wii real e ajustes de usabilidade.
 
 ## Notas de validação
 - A compilação CI é evidência de build, não de compatibilidade real do Wii.
