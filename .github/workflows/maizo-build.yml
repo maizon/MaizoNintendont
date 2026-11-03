@@ -584,8 +584,8 @@ jobs:
             # Regenerate only dependency metadata; keep authentic WiiMC objects.
             find /work/wiimc3/source/mplayer -type f -name "*.d" -delete
             cd /work/wiimc3/source/mplayer
-            make -f Makefile mplayer.o
-            /opt/devkitpro/devkitPPC/bin/powerpc-eabi-ar r libmplayerwii.a mplayer.o
+            make -f Makefile mplayer.o stream/cache2.o
+            /opt/devkitpro/devkitPPC/bin/powerpc-eabi-ar r libmplayerwii.a mplayer.o stream/cache2.o
             /opt/devkitpro/devkitPPC/bin/powerpc-eabi-ranlib libmplayerwii.a
           '
       - name: Compilar com toolchain historica devkitPro

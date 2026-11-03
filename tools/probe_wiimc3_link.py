@@ -68,6 +68,22 @@ core=core.replace(end,
   "  }\n"+end,1)
 mp.write_text(core)
 
+# Cooperatively stop the authentic MPlayer cache worker on media exit.
+# Old WiiMC loops forever here, so joining it without this would deadlock
+# the loader when returning to MAIZO after playback.
+cachefile=base/"wiimc3/source/mplayer/stream/cache2.c"
+cachetxt=cachefile.read_text()
+worker="void *mplayercachethread(void *arg)\\n{"
+assert cachetxt.count(worker.replace("\\\\n","\\n"))==1
+cachetxt=cachetxt.replace(worker.replace("\\\\n","\\n"),
+    "extern volatile int mzmc_exit_requested;\\n".replace("\\\\n","\\n")
+    +worker.replace("\\\\n","\\n"),1)
+workerstart="\\twhile(1)\\n\\t{\\n\\t\\tSuspendCacheThread();"
+assert cachetxt.count(workerstart.replace("\\\\n","\\n"))==1
+cachetxt=cachetxt.replace(workerstart.replace("\\\\n","\\n"),
+    "\\twhile(!mzmc_exit_requested)\\n\\t{\\n\\t\\tSuspendCacheThread();\\n\\t\\tif(mzmc_exit_requested)break;".replace("\\\\n","\\n"),1)
+cachefile.write_text(cachetxt)
+
 # Use the upstream SSLC font's exact original bytes.
 font=base/"loader/source/mzmc_font.S"
 font.write_text('''    .section .rodata

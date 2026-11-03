@@ -64,6 +64,9 @@ bool FindNextFile(bool load){(void)load;return false;}
 void SetLastDVDMotorTime(void){}
 bool StartDVDMotor(void){return false;}
 bool WakeupUSB(void){return true;}
+/* SMB reconnect is excluded: MAIZO currently opens only local FAT media. */
+void CheckMplayerNetwork(void){}
+
 void SetMplTiled(void){}
 void SetMplTiledOff(void){}
 void SetInterlace(void){}
