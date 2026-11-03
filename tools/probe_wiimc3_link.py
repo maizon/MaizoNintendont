@@ -4,21 +4,23 @@ This experimental test deliberately calls mplayer_main only for unreachable
 internal debug category 99 until the player lifecycle is safe to enter.
 """
 from pathlib import Path
-import sys
+import sys, shutil
 base=Path(sys.argv[1])
 mk=base/"loader/Makefile"
 s=mk.read_text()
 assert "LIBS\t:= -lfreetype" in s
-s=s.replace("LIBS\t:= -lfreetype", "LIBS\t:= -lmplayerwii -lavformat -lavcodec -lswscale -lavutil -lfreetype",1)
+s=s.replace("LIBS\t:= -lfreetype", "LIBS\t:= -lmplayerwii -lavformat -lavcodec -lswscale -lavutil -liconv -lfreetype",1)
 anchor="\t\t\t\t\t-L$(LIBOGC_LIB)"
 assert anchor in s
 extras=["source/mplayer","source/mplayer/ffmpeg/libavcodec","source/mplayer/ffmpeg/libavformat","source/mplayer/ffmpeg/libavutil","source/mplayer/ffmpeg/libswscale"]
 s=s.replace(anchor,anchor+" \\\n"+ " \\\n".join("\t\t\t\t\t-L$(CURDIR)/../wiimc3/"+item for item in extras),1)
 mk.write_text(s)
+for fn in ('mem2_manager.c','mem2_manager.h'):
+    shutil.copyfile(base/'wiimc3/source/utils'/fn, base/'loader/source'/fn)
 p=base/"loader/include/maizo_v05_impl.h"
 s=p.read_text()
 a="static void MZ12_RunSelectedMedia(int category)\n{"
 assert s.count(a)==1
-s=s.replace(a,"extern const char _ctype_[];\nchar *__ctype_ptr__=(char *)_ctype_;\nbool use32kHz=false;\nunsigned char useDumbRP=1;\nint sync_interlace=0;\nvoid SetLastDVDMotorTime(void){}\nvoid SetMplTiledOff(void){}\nvoid SetInterlaceOff(void){}\nbool CacheThreadSuspended(void){return true;}\nvoid ResumeCacheThread(void){}\nbool WakeupUSB(void){return true;}\nbool StartDVDMotor(void){return false;}\nvoid SetMPlayerSettings(void){}\nbool FindNextFile(bool load){(void)load;return false;}\nGXRModeObj *vmode=0;\nbool DisableVideoImg(void){return true;}\nvoid SetBufferingStatus(int state){(void)state;}\nbool need_wait=false;\nbool flip_pending=false;\nbool point_on=false;\nbool safe_gc=false;\nunsigned char whichfb=0;\nint DrawMPlayerGui(void){return 0;}\nvoid SetInterlace(void){}\nvoid SetMplTiled(void){}\nvoid TakeScreenshot(void){}\nextern int mplayer_main(void);\n"+a+"\n    if(category==99)mplayer_main();\n",1)
+s=s.replace(a,"extern const char _ctype_[];\nchar *__ctype_ptr__=(char *)_ctype_;\nbool use32kHz=false;\nunsigned char useDumbRP=1;\nint sync_interlace=0;\nvoid SetLastDVDMotorTime(void){}\nvoid SetMplTiledOff(void){}\nvoid SetInterlaceOff(void){}\nbool CacheThreadSuspended(void){return true;}\nvoid ResumeCacheThread(void){}\nbool WakeupUSB(void){return true;}\nbool StartDVDMotor(void){return false;}\nvoid SetMPlayerSettings(void){}\nbool FindNextFile(bool load){(void)load;return false;}\nGXRModeObj *vmode=0;\nbool DisableVideoImg(void){return true;}\nvoid SetBufferingStatus(int state){(void)state;}\nbool need_wait=false;\nbool flip_pending=false;\nbool point_on=false;\nbool safe_gc=false;\nunsigned char whichfb=0;\nint DrawMPlayerGui(void){return 0;}\nvoid SetInterlace(void){}\nvoid SetMplTiled(void){}\nvoid TakeScreenshot(void){}\nvoid ShutdownGui(void){}\nint embedded_pic=0;\nextern int mplayer_main(void);\n"+a+"\n    if(category==99)mplayer_main();\n",1)
 p.write_text(s)
 print("Experimental MPlayer symbols referenced and original WiiMC archives in loader link chain")
