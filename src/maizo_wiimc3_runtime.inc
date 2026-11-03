@@ -54,14 +54,20 @@ static void MZMC_StopRuntime(void)
     controlledbygui=2;
     if(mzmc_player_thread!=LWP_THREAD_NULL){
         for(n=0;n<1000 && !mzmc_player_finished;n++)usleep(10000);
-        if(!mzmc_player_finished) LWP_CancelThread(mzmc_player_thread);
+        /* No LWP_CancelThread in libogc; never kill a worker while it owns
+         * GX or MPlayer memory. Ask cache to unwind before joining. */
+        if(!mzmc_player_finished){
+            stop_cache_thread=1;
+            ResumeCacheThread();
+            while(!mzmc_player_finished)usleep(10000);
+        }
         LWP_JoinThread(mzmc_player_thread,&retval);
         mzmc_player_thread=LWP_THREAD_NULL;
     }
     if(mzmc_cache_thread!=LWP_THREAD_NULL){
         stop_cache_thread=1;
         ResumeCacheThread();
-        LWP_CancelThread(mzmc_cache_thread);
+        /* The patched original cache loop now exits cooperatively. */
         LWP_JoinThread(mzmc_cache_thread,&retval);
         mzmc_cache_thread=LWP_THREAD_NULL;
     }
