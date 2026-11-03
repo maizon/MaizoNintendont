@@ -103,27 +103,39 @@ static MZ_MediaResult MZMC_ModuleOpen(const char *path)
     if(!strncmp(path,"usb:",4))usb=1;
     else if(!strncmp(path,"sd:",3))usb=0;
     else return MZ_MEDIA_IO;
-    if(!MZMC_MountLibFat(usb))return MZ_MEDIA_IO;
-    mzmc_libfat_mount=usb;
+    /* Nintendont may already own the libfat devoptab for this volume.
+     * Never unmount an existing mount: it belongs to the loader, and
+     * removing it here can break game selection after media playback.
+     * Only create and later release a mount when fopen needs one. */
+    mzmc_libfat_mount=-1;
     check=fopen(path,"rb");
     if(!check){
-        MZMC_UnmountLibFat(usb);
-        mzmc_libfat_mount=-1;
-        return MZ_MEDIA_IO;
+        if(!MZMC_MountLibFat(usb))return MZ_MEDIA_IO;
+        mzmc_libfat_mount=usb;
+        check=fopen(path,"rb");
+        if(!check){
+            MZMC_UnmountLibFat(usb);
+            mzmc_libfat_mount=-1;
+            return MZ_MEDIA_IO;
+        }
     }
     fclose(check);
     /* Original SSLC backend requires allocated Y/U/V textures in MEM2. */
     if(!AddMem2Area(4*1024*1024,MEM2_VIDEO)){
-        MZMC_UnmountLibFat(usb);
-        mzmc_libfat_mount=-1;
+        if(mzmc_libfat_mount>=0){
+            MZMC_UnmountLibFat(usb);
+            mzmc_libfat_mount=-1;
+        }
         return MZ_MEDIA_NO_MEMORY;
     }
     mzmc_video_mem=1;
     if(!AddMem2Area(5*1024*1024,MEM2_OTHER)){
         RemoveMem2Area(MEM2_VIDEO);
         mzmc_video_mem=0;
-        MZMC_UnmountLibFat(usb);
-        mzmc_libfat_mount=-1;
+        if(mzmc_libfat_mount>=0){
+            MZMC_UnmountLibFat(usb);
+            mzmc_libfat_mount=-1;
+        }
         return MZ_MEDIA_NO_MEMORY;
     }
     mzmc_other_mem=1;
