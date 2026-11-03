@@ -20,15 +20,15 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 ### RETORNO DIRETO (1–10)
 
 - **1.** [PARCIAL] Fazer SELECT encerrar o jogo GameCube e retornar ao Maizo.
-- **2.** [PENDENTE] Implementar retorno para sd:/apps/Maizo/boot.dol.
-- **3.** [PENDENTE] Implementar retorno alternativo para usb:/apps/Maizo/boot.dol.
-- **4.** [PENDENTE] Criar mecanismo seguro de reinicialização do loader após sair do jogo.
-- **5.** [PENDENTE] Evitar retorno ao Wii Menu quando o Maizo estiver disponível.
-- **6.** [PENDENTE] Detectar automaticamente se o Maizo está instalado.
-- **7.** [PENDENTE] Criar retorno alternativo seguro caso o Maizo não esteja disponível.
-- **8.** [PARCIAL — CODIGO EM CI] Restaurar automaticamente a última tela após retornar.
-- **9.** [PARCIAL — CODIGO EM CI] Restaurar o último jogo selecionado.
-- **10.** [PARCIAL — CODIGO EM CI] Preservar filtros e posição da biblioteca.
+- **2.** [PARCIAL - FORWARDER PENDENTE] Implementar retorno para sd:/apps/Maizo/boot.dol.
+- **3.** [PARCIAL - FORWARDER PENDENTE] Implementar retorno alternativo para usb:/apps/Maizo/boot.dol.
+- **4.** [PARCIAL - FORWARDER PENDENTE] Criar mecanismo seguro de reinicialização do loader após sair do jogo.
+- **5.** [PARCIAL - FORWARDER PENDENTE] Evitar retorno ao Wii Menu quando o Maizo estiver disponível.
+- **6.** [IMPLEMENTADO CI - WII PENDENTE] Detectar automaticamente se o Maizo está instalado.
+- **7.** [IMPLEMENTADO CI - WII PENDENTE] Criar retorno alternativo seguro caso o Maizo não esteja disponível.
+- **8.** [IMPLEMENTADO CI - WII PENDENTE] Restaurar automaticamente a última tela após retornar.
+- **9.** [IMPLEMENTADO CI - WII PENDENTE] Restaurar o último jogo selecionado.
+- **10.** [IMPLEMENTADO CI - WII PENDENTE] Preservar filtros e posição da biblioteca.
 
 ### USB/HID (11–26)
 
@@ -243,7 +243,16 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - Patch: `tools/integrate_v07_session.py`. Salva último jogo, aba, filtros e busca por dispositivo com checksum; restaura após carregar jogos.
 - Testes de integração: `tools/test_session_v07.py`. Requer confirmação no Wii real.
 
+
+## Primeira execução - 03/11/2026
+- Ordem abordada: 1-10, sem omissões. 6, 7, 8, 9 e 10 têm implementação concreta e CI verde; 1-5 permanecem parciais. Total acumulado: **5/189 em código (Wii real não testado)**.
+- CI: https://github.com/maizon/MaizoNintendont/actions/runs/41570928234 (success, commit a9d2dc677852890508ddfa7c0008d1feb9dbc18c).
+- Itens 6 e 7: reconhecer DOL SD/USB, verificar título instalado e preservar stub original sem retorno configurado.
+- Itens 8-10: sessão salva e restaurada com ID do jogo, Home/Library, filtro e busca; testes da integração aprovados. Ainda exigem teste físico.
+- Itens 1-5 dependem de SELECT, finalização segura do jogo e forwarder completo (ou alternativa equivalente), sem fingir implementação.
+- Próximo item não concluído: **1**.
+
 ## Notas de validação
 - A compilação CI é evidência de build, não de compatibilidade real do Wii.
 - Patches de retorno exigem forwarder completo e instalado; sem ele Nintendont cai no comportamento anterior. Verificar USB/SD, validação de canal e restauração de estado ao executar no console.
-- A principal tarefa pendente continua sendo **1. SELECT → retorno direto ao Maizo**, com 0 dos 189 itens dados como concluídos nesta execução até validação.
+- A principal tarefa pendente continua sendo **1. SELECT → retorno direto ao Maizo**, com 5 dos 189 itens compilados em CI, ainda sujeitos a validação Wii real.
