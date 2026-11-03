@@ -12,8 +12,8 @@ assert "LIBS\t:= -lfreetype" in s
 s=s.replace("LIBS\t:= -lfreetype", "LIBS\t:= -lmplayerwii -lavformat -lavcodec -lswscale -lavutil -liconv -lfreetype",1)
 anchor="\t\t\t\t\t-L$(LIBOGC_LIB)"
 assert anchor in s
-extras=["source/mplayer","source/mplayer/ffmpeg/libavcodec","source/mplayer/ffmpeg/libavformat","source/mplayer/ffmpeg/libavutil","source/mplayer/ffmpeg/libswscale"]
-s=s.replace(anchor,anchor+" \\\n"+ " \\\n".join("\t\t\t\t\t-L$(CURDIR)/../wiimc3/"+item for item in extras),1)
+extras=["portlibs" ,"source/mplayer","source/mplayer/ffmpeg/libavcodec","source/mplayer/ffmpeg/libavformat","source/mplayer/ffmpeg/libavutil","source/mplayer/ffmpeg/libswscale"]
+s=s.replace(anchor,anchor+" \\\n"+ " \\\n".join("\t\t\t\t\t-L$(CURDIR)/../wiimc3/"+(item if item!="portlibs" else "portlibs/lib") for item in extras),1)
 mk.write_text(s)
 for fn in ('mem2_manager.c','mem2_manager.h'):
     shutil.copyfile(base/'wiimc3/source/utils'/fn, base/'loader/source'/fn)

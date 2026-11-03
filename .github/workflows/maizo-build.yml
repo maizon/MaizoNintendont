@@ -564,6 +564,17 @@ jobs:
             ls -lh wiimc3/source/mplayer/libmplayerwii.a wiimc3/source/mplayer/ffmpeg/libavcodec/libavcodec.a
             powerpc-eabi-nm --print-file-name --undefined-only wiimc3/source/mplayer/libmplayerwii.a | grep -E " [U] " | sed -n "1,110p"
           '
+      - name: Compilar libiconv ORIGINAL do WiiMC 3.0 para PowerPC
+        run: |
+          docker run --rm -v "$PWD/source:/work" -w /work devkitpro/devkitppc:20210619 sh -ec '
+            cd /work/wiimc3/libs/libiconv
+            CC=/opt/devkitpro/devkitPPC/bin/powerpc-eabi-gcc \
+            AR=/opt/devkitpro/devkitPPC/bin/powerpc-eabi-ar \
+            RANLIB=/opt/devkitpro/devkitPPC/bin/powerpc-eabi-ranlib \
+            ./configure --host=powerpc-eabi --prefix=/work/wiimc3/portlibs --disable-shared --enable-static
+            make -j2
+            make install
+          '
       - name: Experimentar vinculo estatico do MPlayer original ao MAIZO
         run: |
           python3 tools/probe_wiimc3_link.py source
