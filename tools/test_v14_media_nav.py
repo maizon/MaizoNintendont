@@ -29,6 +29,6 @@ assert "if( FPAD_Cancel(0) && ctx.menuMode == 0" not in s
 assert 'const char *roots[]={GetRootDevice(),UseSD?"usb":"sd"};' in ui
 assert "MZ11_DrawMedia(void)" in ui
 assert "MZ12_RunSelectedMedia(mz11_media_category)" in ui
-assert "MZ13_AviOpen(" in ui
+assert "MZ13_AviOpen(" not in ui, "legacy silent AVI preview must not be linked"
 assert 'MZ11_MEDIA_TOTAL_MAX 8192' in ui
 print("PASS: R/L draws Media immediately; B works; SD/USB root selection follows active device")

@@ -63,3 +63,5 @@ assert "if(focus==21)MZ11_ModuleMenu();" in ui
 assert "Largura VI:" in width and "MZ11_SaveVideo();" in width
 assert "custom.viWidth=mz11_vi_width==2?720:704;" in backend
 print("PASS: FatFs/newlib device protocol and shutdown invariants; hardware NOT tested")
+
+assert "MZ13_AviOpen(" not in Path("source/loader/include/maizo_v05_impl.h").read_text()

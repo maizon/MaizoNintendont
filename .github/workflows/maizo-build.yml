@@ -543,10 +543,6 @@ jobs:
           python3 tools/integrate_v11_photo.py source
           python3 tools/integrate_v11_settings.py source
           python3 tools/integrate_v12_native.py source
-          python3 tools/integrate_v13_avi.py source
-          python3 tools/generate_native_avi_demo.py
-          python3 tools/test_v12_native.py
-          python3 tools/test_v13_video.py
           python3 tools/test_v14_media_nav.py
           python3 tools/test_mzmc_bridge.py
           python3 tools/test_mzmc_fatfs_runtime.py

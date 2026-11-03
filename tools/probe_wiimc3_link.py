@@ -30,7 +30,7 @@ host=Path("src/maizo_wiimc3_host.inc").read_text()
 subtitle=Path("src/maizo_wiimc3_subtitle_bridge.inc").read_text()
 runtime=Path("src/maizo_wiimc3_runtime.inc").read_text()
 s=s.replace(anchor,host+"\n"+subtitle+"\n"+runtime+"\n"+anchor,1)
-old="return category==2?&mz12_photo_module:(category==0?&mz13_avi_module:NULL);"
+old="return category==2?&mz12_photo_module:NULL;"
 assert s.count(old)==1,(old,s.count(old))
 s=s.replace(old,
     "return category==2?&mz12_photo_module:"
