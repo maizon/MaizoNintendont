@@ -1,0 +1,245 @@
+# MaizoNintendont — controle rigoroso dos 189 itens
+
+Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, sem omissões. Este documento **não comprova funcionamento no Wii real**.
+
+## Regras
+- Ordem obrigatória: nunca esconder/renumerar/omitir itens. Até 60 por execução é um limite, não uma promessa.
+- Status: PENDENTE / PARCIAL / BLOQUEADO / IMPLEMENTADO / NECESSITA TESTE EM WII REAL.
+- Só considerar IMPLEMENTADO após alteração real do código e validação automatizada pertinente; teste Wii real é independente.
+- Se um item bloquear os próximos dependentes, registrar e não declarar concluídos.
+- Não fazer force-push. UI grafite, controle USB e sem Modo CRT. Escopo: somente Nintendont.
+
+## Execução iniciada manualmente em 03/11/2026
+- Primeiro item: 1 (retornar ao Maizo ao sair de jogo).
+- Avanço de engenharia: `tools/integrate_v07_return.py` permite **opcionalmente** redirecionar um STUBHAXX completo para um canal forwarder já instalado e validado, apenas quando o boot.dol existe em SD/USB. Não instala canais, não altera kernel e preserva stub original em falhas.
+- Limite identificado: executar diretamente um arquivo `boot.dol` ao finalizar GameCube **não é suportado** pelo resetstub original; canal forwarder instalado ou solução própria comprovadamente segura é necessário. Não fingir que caminho ou botão SELECT já funcionam.
+- Itens 1–7 continuam NÃO CONCLUÍDOS até integração segura de SELECT e verificação no console. Seleção de canal por config é apenas um componente do retorno.
+
+## Inventário numerado
+
+### RETORNO DIRETO (1–10)
+
+- **1.** [PARCIAL] Fazer SELECT encerrar o jogo GameCube e retornar ao Maizo.
+- **2.** [PENDENTE] Implementar retorno para sd:/apps/Maizo/boot.dol.
+- **3.** [PENDENTE] Implementar retorno alternativo para usb:/apps/Maizo/boot.dol.
+- **4.** [PENDENTE] Criar mecanismo seguro de reinicialização do loader após sair do jogo.
+- **5.** [PENDENTE] Evitar retorno ao Wii Menu quando o Maizo estiver disponível.
+- **6.** [PENDENTE] Detectar automaticamente se o Maizo está instalado.
+- **7.** [PENDENTE] Criar retorno alternativo seguro caso o Maizo não esteja disponível.
+- **8.** [PENDENTE] Restaurar automaticamente a última tela após retornar.
+- **9.** [PENDENTE] Restaurar o último jogo selecionado.
+- **10.** [PENDENTE] Preservar filtros e posição da biblioteca.
+
+### USB/HID (11–26)
+
+- **11.** [PARCIAL (HERDADO, A AUDITAR)] Concluir reconhecimento automático de controles USB.
+- **12.** [PENDENTE] Criar suporte específico ao Twin USB Wireless 0810:0001.
+- **13.** [PENDENTE] Implementar suporte aos receptores Xbox 360 XInput compatíveis.
+- **14.** [PENDENTE] Criar detecção automática de diferentes formatos de relatórios HID.
+- **15.** [PENDENTE] Implementar assistente completo de mapeamento de controles.
+- **16.** [PENDENTE] Gerar arquivos .ini automaticamente.
+- **17.** [PENDENTE] Salvar perfis HID por VID/PID.
+- **18.** [PENDENTE] Detectar reconexão de controles.
+- **19.** [PENDENTE] Recuperar automaticamente controles desconectados.
+- **20.** [PENDENTE] Implementar calibração de analógicos.
+- **21.** [PENDENTE] Configurar deadzone.
+- **22.** [PENDENTE] Configurar sensibilidade.
+- **23.** [PENDENTE] Detectar corretamente D-pad por HAT ou botões.
+- **24.** [PENDENTE] Criar ferramenta visual completa de teste dos botões.
+- **25.** [PARCIAL (HERDADO, A AUDITAR)] Concluir integração do diagnóstico HID com o assistente de mapeamento.
+- **26.** [PENDENTE] Implementar recuperação automática de mapeamentos inválidos.
+
+### INTERFACE (27–46)
+
+- **27.** [PARCIAL (HERDADO, A AUDITAR)] Refinar o carrossel horizontal para reproduzir melhor a referência visual escolhida.
+- **28.** [PENDENTE] Implementar animações de deslocamento entre capas.
+- **29.** [PENDENTE] Implementar transições suaves entre telas.
+- **30.** [PENDENTE] Criar efeito de destaque animado na capa selecionada.
+- **31.** [PENDENTE] Implementar rolagem automática de nomes longos.
+- **32.** [PENDENTE] Criar fundos dinâmicos utilizando artes dos jogos.
+- **33.** [PENDENTE] Adicionar banners dos jogos à tela inicial.
+- **34.** [PENDENTE] Adicionar logos transparentes dos jogos.
+- **35.** [PENDENTE] Implementar pré-visualização de screenshots.
+- **36.** [PENDENTE] Criar animação leve ao abrir o menu de opções.
+- **37.** [PENDENTE] Implementar animações de entrada e saída dos painéis.
+- **38.** [PENDENTE] Criar seletor de cores de destaque.
+- **39.** [PENDENTE] Implementar temas adicionais.
+- **40.** [PENDENTE] Permitir ajustar o tamanho das capas.
+- **41.** [PENDENTE] Criar opções de espaçamento entre capas.
+- **42.** [PARCIAL (HERDADO, A AUDITAR)] Concluir adaptação automática da interface para diferentes configurações de vídeo.
+- **43.** [PENDENTE] Criar ajuste visual interativo de posição horizontal.
+- **44.** [PENDENTE] Criar ajuste visual interativo de posição vertical.
+- **45.** [PENDENTE] Criar ajuste de largura da imagem.
+- **46.** [PENDENTE] Salvar calibração de vídeo separadamente das demais preferências.
+
+### ICONES/PERFIS (47–64)
+
+- **47.** [PARCIAL (HERDADO, A AUDITAR)] Substituir todos os ícones antigos pelos novos.
+- **48.** [PENDENTE] Incorporar o conjunto completo de ícones necessários do Lucide.
+- **49.** [PENDENTE] Adicionar ícones gráficos específicos dos botões PlayStation.
+- **50.** [PENDENTE] Adicionar ícones gráficos específicos dos botões Xbox.
+- **51.** [PENDENTE] Adicionar ícones gráficos específicos dos botões GameCube.
+- **52.** [PENDENTE] Adicionar ícones gráficos específicos dos botões Nintendo Switch.
+- **53.** [PENDENTE] Adicionar ícones gráficos para controles genéricos.
+- **54.** [PENDENTE] Integrar os ícones de botões do Kenney Input Prompts.
+- **55.** [PENDENTE] Substituir os símbolos textuais por ícones gráficos reais.
+- **56.** [PARCIAL (HERDADO, A AUDITAR)] Aplicar os ícones modernos em todas as configurações.
+- **57.** [PENDENTE] Adicionar ícones modernos ao menu de trapaças.
+- **58.** [PENDENTE] Adicionar ícones modernos ao gerenciador de downloads.
+- **59.** [PENDENTE] Adicionar ícones modernos ao gerenciador de controles.
+- **60.** [PENDENTE] Adicionar ícones modernos às mensagens e notificações.
+- **61.** [PENDENTE] Detectar automaticamente o perfil visual associado ao controle conectado.
+- **62.** [PARCIAL (HERDADO, A AUDITAR)] Salvar um perfil visual independente para cada controle USB.
+- **63.** [PENDENTE] Implementar pré-visualização dos perfis de controle.
+- **64.** [PENDENTE] Permitir personalizar os botões de navegação apresentados na interface.
+
+### IMAGENS (65–92)
+
+- **65.** [PENDENTE] Implementar download de banners online.
+- **66.** [PENDENTE] Implementar download de fundos/fanarts.
+- **67.** [PENDENTE] Implementar download de screenshots de gameplay.
+- **68.** [PENDENTE] Implementar download de logos transparentes.
+- **69.** [PENDENTE] Implementar download de imagens alternativas.
+- **70.** [PENDENTE] Criar seleção de imagens por jogo.
+- **71.** [PENDENTE] Criar pré-visualização antes do download.
+- **72.** [PENDENTE] Implementar escolha de região das capas.
+- **73.** [PENDENTE] Implementar escolha de idioma das capas.
+- **74.** [PENDENTE] Criar busca automática em fontes alternativas.
+- **75.** [PENDENTE] Implementar fila de downloads.
+- **76.** [PENDENTE] Implementar downloads em segundo plano.
+- **77.** [PENDENTE] Permitir sair da tela enquanto os downloads continuam.
+- **78.** [PENDENTE] Implementar cancelamento imediato da transferência atual.
+- **79.** [PENDENTE] Implementar pausa de downloads.
+- **80.** [PENDENTE] Implementar retomada de downloads interrompidos.
+- **81.** [PENDENTE] Salvar o progresso da fila.
+- **82.** [PENDENTE] Restaurar downloads pendentes após reiniciar.
+- **83.** [PENDENTE] Implementar indicador de velocidade.
+- **84.** [PARCIAL (HERDADO, A AUDITAR)] Concluir indicador de progresso por arquivo.
+- **85.** [PENDENTE] Implementar estimativa de tempo restante.
+- **86.** [PENDENTE] Criar histórico de downloads.
+- **87.** [PENDENTE] Implementar verificação completa dos arquivos baixados.
+- **88.** [PENDENTE] Criar limpeza automática de arquivos temporários.
+- **89.** [PENDENTE] Permitir remover imagens individualmente.
+- **90.** [PENDENTE] Permitir substituir imagens manualmente.
+- **91.** [PENDENTE] Criar gerenciamento de espaço utilizado pelas imagens.
+- **92.** [PENDENTE] Implementar atualização inteligente de imagens existentes.
+
+### TRAPACAS (93–111)
+
+- **93.** [PENDENTE] Implementar identificação confiável da revisão dos jogos para selecionar códigos.
+- **94.** [PENDENTE] Criar verificação avançada de compatibilidade dos códigos.
+- **95.** [PENDENTE] Suportar códigos com valores personalizáveis.
+- **96.** [PENDENTE] Implementar editor de valores.
+- **97.** [PENDENTE] Criar pesquisa por nome de trapaça.
+- **98.** [PENDENTE] Organizar trapaças por categoria.
+- **99.** [PENDENTE] Exibir descrições completas.
+- **100.** [PENDENTE] Criar opção de ativar todas as trapaças.
+- **101.** [PENDENTE] Criar opção de desativar todas as trapaças.
+- **102.** [PENDENTE] Detectar possíveis conflitos entre códigos.
+- **103.** [PENDENTE] Implementar verificação avançada dos arquivos GCT.
+- **104.** [PENDENTE] Criar recuperação de downloads de códigos interrompidos.
+- **105.** [PENDENTE] Implementar atualização automática das listas de códigos.
+- **106.** [PENDENTE] Criar suporte a fontes alternativas configuráveis.
+- **107.** [PENDENTE] Implementar gerenciamento de listas antigas.
+- **108.** [PENDENTE] Criar sistema de favoritos para trapaças.
+- **109.** [PENDENTE] Permitir importar códigos manualmente pela interface.
+- **110.** [PENDENTE] Implementar exportação de listas de códigos.
+- **111.** [PENDENTE] Criar avisos para códigos que exigem condições especiais.
+
+### BIBLIOTECA (112–132)
+
+- **112.** [PENDENTE] Criar sistema completo de coleções inteligentes.
+- **113.** [PENDENTE] Organizar automaticamente jogos por franquia.
+- **114.** [PENDENTE] Organizar jogos por gênero.
+- **115.** [PENDENTE] Organizar jogos por quantidade de jogadores.
+- **116.** [PENDENTE] Criar filtro por região.
+- **117.** [PENDENTE] Criar filtro por dispositivo de armazenamento.
+- **118.** [PENDENTE] Implementar ordenação por data de adição.
+- **119.** [PENDENTE] Implementar ordenação por último jogo executado.
+- **120.** [PENDENTE] Implementar ordenação por frequência de uso.
+- **121.** [PENDENTE] Criar histórico completo de jogos executados.
+- **122.** [PENDENTE] Implementar contador de tempo jogado.
+- **123.** [PENDENTE] Criar estatísticas por jogo.
+- **124.** [PENDENTE] Implementar descrições detalhadas na biblioteca.
+- **125.** [PENDENTE] Criar visualização completa dos metadados.
+- **126.** [PENDENTE] Implementar atualização individual de metadados.
+- **127.** [PENDENTE] Criar gerenciamento de metadados incorretos.
+- **128.** [PENDENTE] Implementar pesquisa avançada com múltiplos filtros.
+- **129.** [PENDENTE] Permitir criar coleções personalizadas com nomes próprios.
+- **130.** [PENDENTE] Permitir renomear e excluir coleções.
+- **131.** [PENDENTE] Criar opção de ocultar jogos da biblioteca.
+- **132.** [PENDENTE] Criar opção de mostrar jogos ocultos.
+
+### CONFIGURACOES (133–144)
+
+- **133.** [PARCIAL (HERDADO, A AUDITAR)] Concluir a separação de todas as configurações globais e individuais.
+- **134.** [PENDENTE] Implementar perfis completos de vídeo por jogo.
+- **135.** [PENDENTE] Implementar perfis HID específicos por jogo.
+- **136.** [PENDENTE] Criar perfis de configuração reutilizáveis.
+- **137.** [PENDENTE] Implementar cópia de configurações entre jogos.
+- **138.** [PENDENTE] Criar opção de restaurar todas as configurações individuais.
+- **139.** [PENDENTE] Implementar comparação entre configuração global e individual.
+- **140.** [PENDENTE] Criar avisos sobre configurações incompatíveis.
+- **141.** [PENDENTE] Implementar backup individual das configurações.
+- **142.** [PENDENTE] Criar restauração de backups por jogo.
+- **143.** [PENDENTE] Permitir exportar configurações.
+- **144.** [PENDENTE] Permitir importar configurações.
+
+### DESEMPENHO (145–160)
+
+- **145.** [PENDENTE] Implementar cache persistente completo da biblioteca.
+- **146.** [PENDENTE] Criar atualização incremental da lista de jogos.
+- **147.** [PENDENTE] Implementar carregamento assíncrono de imagens.
+- **148.** [PARCIAL (HERDADO, A AUDITAR)] Concluir carregamento prioritário das capas visíveis.
+- **149.** [PENDENTE] Criar gerenciamento de memória das texturas.
+- **150.** [PENDENTE] Implementar descarregamento automático de imagens distantes.
+- **151.** [PENDENTE] Criar limite configurável de memória para imagens.
+- **152.** [PENDENTE] Implementar cache de miniaturas.
+- **153.** [PENDENTE] Criar miniaturas otimizadas para o Wii.
+- **154.** [PENDENTE] Implementar carregamento progressivo de fundos.
+- **155.** [PENDENTE] Reduzir operações de armazenamento durante a navegação.
+- **156.** [PENDENTE] Criar inicialização rápida com biblioteca em cache.
+- **157.** [PENDENTE] Implementar carregamento paralelo seguro de metadados.
+- **158.** [PENDENTE] Criar monitoramento de memória disponível.
+- **159.** [PENDENTE] Implementar diagnóstico de desempenho.
+- **160.** [PENDENTE] Criar otimizações específicas para bibliotecas grandes.
+
+### RECUPERACAO (161–175)
+
+- **161.** [PENDENTE] Implementar backup automático de todas as configurações.
+- **162.** [PENDENTE] Criar restauração automática após configurações inválidas.
+- **163.** [PENDENTE] Implementar recuperação de arquivos de preferências corrompidos.
+- **164.** [PENDENTE] Criar sistema de inicialização segura após falha.
+- **165.** [PENDENTE] Detectar falhas repetidas na inicialização.
+- **166.** [PENDENTE] Criar opção de restaurar somente a interface.
+- **167.** [PENDENTE] Criar opção de restaurar somente os controles.
+- **168.** [PENDENTE] Implementar recuperação de downloads incompletos.
+- **169.** [PENDENTE] Criar logs persistentes de erros.
+- **170.** [PENDENTE] Criar visualizador de logs dentro do Maizo.
+- **171.** [PENDENTE] Implementar exportação de diagnósticos.
+- **172.** [PENDENTE] Criar proteção contra configurações incompatíveis.
+- **173.** [PENDENTE] Implementar verificação de integridade dos arquivos de configuração.
+- **174.** [PENDENTE] Criar mecanismo de atualização segura do aplicativo.
+- **175.** [PENDENTE] Implementar recuperação de atualizações interrompidas.
+
+### DIAGNOSTICOS (176–189)
+
+- **176.** [PENDENTE] Criar painel completo de informações do Wii.
+- **177.** [PENDENTE] Implementar monitor de memória.
+- **178.** [PENDENTE] Implementar monitor de desempenho da interface.
+- **179.** [PENDENTE] Criar diagnóstico detalhado de dispositivos USB.
+- **180.** [PENDENTE] Criar visualizador de descritores HID.
+- **181.** [PENDENTE] Implementar visualizador de relatórios HID em tempo real.
+- **182.** [PENDENTE] Criar diagnóstico de arquivos .ini.
+- **183.** [PENDENTE] Implementar verificador automático de mapeamentos.
+- **184.** [PENDENTE] Criar teste de conexão com servidores de imagens.
+- **185.** [PENDENTE] Criar teste de conexão com servidores de trapaças.
+- **186.** [PENDENTE] Implementar diagnóstico de armazenamento SD/USB.
+- **187.** [PENDENTE] Criar ferramenta de verificação de permissões e escrita.
+- **188.** [PENDENTE] Implementar relatório completo de compatibilidade.
+- **189.** [PENDENTE] Criar exportação de relatórios para SD/USB.
+
+## Notas de validação
+- A compilação CI é evidência de build, não de compatibilidade real do Wii.
+- Patches de retorno exigem forwarder completo e instalado; sem ele Nintendont cai no comportamento anterior. Verificar USB/SD, validação de canal e restauração de estado ao executar no console.
+- A principal tarefa pendente continua sendo **1. SELECT → retorno direto ao Maizo**, com 0 dos 189 itens dados como concluídos nesta execução até validação.

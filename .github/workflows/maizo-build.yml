@@ -512,6 +512,8 @@ jobs:
           python3 tools/generate_assets_v07.py source/loader/data
           python3 tools/integrate_v07.py source
           python3 tools/integrate_v07_cheats.py source
+          python3 tools/integrate_v07_return.py source
+          python3 tools/test_return_v07.py source
           python3 -m py_compile tools/integrate_v07.py tools/integrate_v07_cheats.py tools/generate_assets_v07.py tools/package_v07.py
       - name: Compilar com toolchain historica devkitPro
         run: |
