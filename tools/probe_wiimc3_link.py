@@ -25,6 +25,6 @@ s=s.replace(a,"extern const char _ctype_[];\nchar *__ctype_ptr__=(char *)_ctype_
 sub=Path("src/maizo_wiimc3_subtitle_bridge.inc").read_text()
 needle="extern int mplayer_main(void);"
 assert s.count(needle)==1
-s=s.replace(needle,sub+"\\n"+needle,1)
+s=s.replace(needle,sub+"\n"+needle,1)
 p.write_text(s)
 print("Experimental MPlayer symbols referenced and original WiiMC archives in loader link chain")
