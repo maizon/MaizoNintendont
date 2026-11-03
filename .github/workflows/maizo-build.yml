@@ -543,7 +543,10 @@ jobs:
           python3 tools/integrate_v11_photo.py source
           python3 tools/integrate_v11_settings.py source
           python3 tools/integrate_v12_native.py source
+          python3 tools/integrate_v13_avi.py source
+          python3 tools/generate_native_avi_demo.py
           python3 tools/test_v12_native.py
+          python3 tools/test_v13_video.py
           python3 tools/test_v11_runtime.py
           python3 tools/test_v11_media.py
           python3 -m py_compile tools/integrate_v11.py tools/integrate_v11_controls.py tools/integrate_v11_cheats.py tools/test_v11_runtime.py
@@ -567,14 +570,15 @@ jobs:
           test -s dist/apps/Maizo/icon.png
           test -s dist/controllers/0079_0006.ini
           grep -q '^Power=6,10$' dist/controllers/0079_0006.ini
-      - name: Gerar preview de modulos de midia nativos (sem WiiMC externo)
+      - name: Gerar build do player AVI nativo com video de teste
         run: |
-          python3 tools/package_v12.py
+          python3 tools/package_v13.py
           test -s dist/apps/MaizoNintendont/boot.dol
-          test -s dist/MaizoNintendont-v11-native-modules-PREVIEW.zip
-      - name: Publicar prototipo ABI nativo (WiiMC decoder ainda nao portado)
+          test -s dist/media/videos/maizo_avi_rgb_demo.avi
+          test -s dist/MaizoNintendont-v1.3-AVI-NATIVE-PREVIEW.zip
+      - name: Publicar player AVI nativo (sem codec WiiMC)
         uses: actions/upload-artifact@v4
         with:
-          name: Maizo-v11-Native-Media-ABI-PREVIEW
+          name: Maizo-v13-Native-AVI-Video-PREVIEW
           path: dist/
           if-no-files-found: error

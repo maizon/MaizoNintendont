@@ -17,7 +17,7 @@ assert not Path("source/loader/source/maizo_v11_launch.c").exists()
 assert not Path("source/loader/source/maizo_v11_trampoline.S").exists()
 assert "MZ11_SetLoaderVideo" in gr
 assert "MZ11_LoadVideo();" in core
-assert 'category==2?&mz12_photo_module:NULL' in p
-assert "Motor WiiMC nativo indisponivel" in p
+assert 'category==2?&mz12_photo_module:(category==0?&mz13_avi_module:NULL)' in p
+assert "Audio pendente. Video: AVI RGB24/32 sem compressao." in p
 assert "WiiMC" in Path("src/maizo_media_modules_menu_v12.inc").read_text()
-print("PASS: native media module ABI and normalized controller input; WiiMC decoder NOT ported")
+print("PASS: native media ABI and AVI video, WiiMC codecs NOT ported")
