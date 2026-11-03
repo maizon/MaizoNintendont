@@ -26,3 +26,13 @@ Se algo falhar, o stub original permanece intacto. Não há gravação na NAND. 
 ## Proveniência e licença
 
 O método de offsets de destino `STUBHAXX` segue o código de `Set_Stub` do projeto USB Loader GX (fonte GPL disponível em `wiidev/usbloadergx/source/lstub.cpp`). Nintendont e Maizo seguem seus respectivos avisos de licença. Este patch não incorpora binários de terceiros nem instala canais.
+
+## Opção explícita de SELECT nos controles HID (sem patch de kernel)
+O Nintendont suporta `Power=OFFSET,MASK` em perfis HID como saída do jogo. A ferramenta `tools/enable_select_return.py` permite gerar **uma cópia** de um perfil existente apontando esse comando ao **bit medido** de SELECT (não supõe que VID/PID define o botão). Exemplo, **valores ilustrativos, NÃO confirmados para seu controle**:
+
+```sh
+python3 tools/enable_select_return.py meu_controle.ini saida.ini --offset 0x06 --mask 0x10
+python3 -m unittest discover -s tools -p 'test_select_power.py'
+```
+
+Conferir primeiro os relatórios HID e então instalar manualmente a saída como `/controllers/VID_PID.ini` no dispositivo que o Nintendont utiliza, preservando o arquivo anterior. Esse comando **não instala forwarder**, **não garante USB enumerado** e **não demonstra retorno ao Maizo**; a cadeia posterior ao exit exige um título de canal instalado e Wii real para teste.

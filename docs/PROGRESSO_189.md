@@ -302,3 +302,11 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - CI anterior 41580535184 falhou antes da compilação: `integrate_v08_art.py` buscava uma sequência literal `\\n` em vez de quebra de linha no código gerado `MZ8_DrawHomeArt`.
 - Corrigido o anchor do integrador de artes para localizar a assinatura real. Esta correção de pipeline **não** contabiliza nenhum item da lista como concluído; compilação e Wii real ainda dependem de validação.
 - Itens trabalhados da lista: 1–1 (bloqueio mantido); novos itens concluídos: 0; acumulado anterior: 5/189, sujeito a revalidação.
+
+## Execução manual — avanço limitado pelo item 1 (03/11/2026)
+- Itens solicitados: primeiros 20 em ordem; **primeiro pendente 1**, itens 2–5 dependem do retorno completo e da validação no Wii. Não se declarou conclusão fictícia.
+- Fix de compilação: integrador de galeria não preservava a abertura `{` de `MZ8_DrawHomeArt`; CI bf15133 (41582573532) falhou na compilação. Corrigido e adicionado teste de sintaxe estrutural da geração de C.
+- Implementação parcial do item 1: ferramenta opt-in `tools/enable_select_return.py` gera novo INI HID, mapeando botão SELECT medido pelo usuário para o `Power` original do Nintendont, sem modificar o INI fonte, sem inventar o bit e sem alterar kernel. Testes unitários cobrem duplicidade, validadores, formato e proteção contra sobrescrita.
+- Limitações: receptor USB precisa ser enumerado pelo IOS; não há medição comprovada do bit SELECT do controle do usuário; retorno completo ainda depende de forwarder instalado, título de canal válido e teste Wii real. Não alegar que SELECT já retorna ao Maizo automaticamente.
+- Intervalo efetivamente trabalhado da lista: **1–1 (PARCIAL)**; **0 novos itens concluídos**; acumulado anterior de **5/189** (implementações de código com CI histórico, ainda sem prova em Wii real). Próximo item **1**.
+- Último commit antes da mudança: `bf151337c4c9956490ea807876ef4d65a2353724`. O novo CI deverá ser conferido antes de alegar compilação aprovada.

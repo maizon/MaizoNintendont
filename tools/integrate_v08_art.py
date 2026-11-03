@@ -36,7 +36,7 @@ s=once(s,
   "static void MZ8_DrawHomeArt(const gameinfo *g)\n{",
   "static int MZ8_ArtPrefType(const char *id);\n"
   "static const char *MZ8_ArtFolder(int idx);\n"
-  "static void MZ8_DrawHomeArt(const gameinfo *g)")
+  "static void MZ8_DrawHomeArt(const gameinfo *g)\n{")
 s=once(s,
   '        mz8_home_banner=MZ8_LoadNamedPNG("banners",id);',
   '        mz8_home_banner=MZ8_LoadNamedPNG(\n'

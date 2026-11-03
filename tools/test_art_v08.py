@@ -18,3 +18,11 @@ assert 'data[5]!=(u8)(data[4]^0xB7)' in s
 assert "(data[4]!=2&&data[4]!=4&&data[4]!=5&&data[4]!=6)" in s
 assert "if(tex)GRRLIB_FreeTexture(tex);" in s
 print("PASS: local gallery, per-game art select, checksum and texture freeing")
+
+# The gallery integration must not drop the opening brace of the existing
+# renderer. Earlier static assertions missed this and CI failed at GCC.
+import re
+assert len(re.findall(r"(?m)^static void MZ8_DrawHomeArt\(const gameinfo \*g\)\n\{", s))==1, (
+    "MZ8_DrawHomeArt must have an opening brace immediately after its signature")
+assert len(re.findall(r"(?m)^static int MZ8_ArtPrefType\(const char \*id\);", s))==1
+assert len(re.findall(r"(?m)^static const char \*MZ8_ArtFolder\(int idx\);", s))==1
