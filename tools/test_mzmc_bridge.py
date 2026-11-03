@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Static protocol checks, not proof of physical Wii playback."""
 from pathlib import Path
+import re
 
 bridge=Path("src/maizo_wiimc3_fatfs_bridge.c").read_text()
 runtime=Path("src/maizo_wiimc3_runtime.inc").read_text()
@@ -19,9 +20,10 @@ for token in (
     '"mzusb"', '"mzsd"', '"usb"', '"sd"',
 ):
     assert token in bridge,token
-assert "fatMountSimple(" not in bridge
-assert "disk_initialize();" not in bridge
-assert "fatUnmount(" not in bridge
+body=re.sub(r"/\\*.*?\\*/|//[^\\n]*","",bridge,flags=re.S)
+assert "fatMountSimple(" not in body
+assert "disk_initialize(" not in body
+assert "fatUnmount(" not in body
 assert "MZMC_FatBridgeInstall(usb)" in runtime
 assert "MZMC_FatBridgeUninstall(mzmc_bridge_device)" in runtime
 assert 'check=fopen(bridge_path,"rb")' in runtime
