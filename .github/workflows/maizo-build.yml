@@ -565,6 +565,11 @@ jobs:
             ls -lh wiimc3/source/mplayer/libmplayerwii.a wiimc3/source/mplayer/ffmpeg/libavcodec/libavcodec.a
             powerpc-eabi-nm --print-file-name --undefined-only wiimc3/source/mplayer/libmplayerwii.a | grep -E " [U] " | sed -n "1,110p"
           '
+      - name: Verificar codecs e demuxers originais WiiMC SSLC
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo devkitpro/devkitppc:20210619 sh -ec '
+            python3 tools/test_mzmc_codecs.py source/wiimc3
+          '
       - name: Compilar libiconv ORIGINAL do WiiMC 3.0 para PowerPC
         run: |
           docker run --rm -v "$PWD/source:/work" -w /work devkitpro/devkitppc:20210619 sh -ec '
@@ -604,15 +609,16 @@ jobs:
           test -s dist/apps/Maizo/icon.png
           test -s dist/controllers/0079_0006.ini
           grep -q '^Power=6,10$' dist/controllers/0079_0006.ini
-      - name: Gerar build do player AVI nativo com video de teste
+      - name: Conferir pacote MAIZO unico e sem DOL externo
         run: |
-          python3 tools/package_v13.py
-          test -s dist/apps/MaizoNintendont/boot.dol
-          test -s dist/media/videos/maizo_avi_rgb_demo.avi
-          test -s dist/MaizoNintendont-v1.4-MEDIA-NAV-FIX-PREVIEW.zip
-      - name: Publicar media navegavel e AVI nativo (WiiMC ainda nao integrado)
+          test -s dist/apps/Maizo/boot.dol
+          test -s dist/apps/Maizo/meta.xml
+          test -s dist/apps/Maizo/icon.png
+          test ! -e dist/apps/MaizoNintendont/boot.dol
+          test ! -e dist/apps/wiimc/boot.dol
+      - name: Publicar apenas MAIZO experimental
         uses: actions/upload-artifact@v4
         with:
-          name: Maizo-v14-Media-Nav-Fix-AVI-PREVIEW
-          path: dist/
+          name: MAIZO-NATIVE-WiiMC3-FatFs-EXPERIMENT-NOT-RELEASE
+          path: dist/apps/Maizo/
           if-no-files-found: error

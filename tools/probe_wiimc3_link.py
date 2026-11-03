@@ -19,8 +19,8 @@ for fn in ('mem2_manager.c','mem2_manager.h'):
 # Compiler-probed original WiiMC core, backed by MAIZO GX and HID.
 shutil.copyfile(base/'wiimc3/source/utils/mem2_manager.h',
                 base/'loader/include/mem2_manager.h')
-shutil.copyfile('src/maizo_wiimc3_libfat_mount.c',
-                base/'loader/source/mzmc_fatmount.c')
+shutil.copyfile('src/maizo_wiimc3_fatfs_bridge.c',
+                base/'loader/source/mzmc_fatbridge.c')
 
 p=base/"loader/include/maizo_v05_impl.h"
 s=p.read_text()

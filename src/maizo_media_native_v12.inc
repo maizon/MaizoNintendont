@@ -90,15 +90,17 @@ static void MZ12_RunSelectedMedia(int category)
         /* Show an actionable failure stage instead of one misleading -2.
          * This is user-visible only; no successful playback is claimed. */
         const char *reason="erro desconhecido";
-        if(result==MZ_MEDIA_MOUNT_FAILED)reason="falha montar USB/SD (libfat)";
+        if(result==MZ_MEDIA_MOUNT_FAILED)reason="libfat legado";
+        else if(result==MZ_MEDIA_BRIDGE_FAILED)reason="ponte FatFs indisponivel";
         else if(result==MZ_MEDIA_FILE_FAILED || result==MZ_MEDIA_IO)
-            reason="arquivo nao abre via newlib";
+            reason="leitura via FatFs falhou";
         else if(result==MZ_MEDIA_NO_MEMORY)reason="memoria insuficiente";
         else if(result==MZ_MEDIA_BAD_STATE)reason="MPlayer nao iniciou";
         else if(result==MZ_MEDIA_PLAYER_EXITED)reason="MPlayer encerrou";
         else if(result==MZ_MEDIA_PLAYER_TIMEOUT)reason="MPlayer nao iniciou video";
         else if(result==MZ_MEDIA_UNSUPPORTED)reason="formato nao suportado";
         snprintf(mz11_media_message,sizeof(mz11_media_message),
-            "WiiMC %d: %s",(int)result,reason);
+            "WiiMC %d: %s (OS %d)",(int)result,reason,
+            mzmc_last_os_errno);
     }
 }

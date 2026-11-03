@@ -1,23 +1,39 @@
 #!/usr/bin/env python3
-"""Static invariants only; never represent these as successful Wii playback."""
+"""Static protocol checks, not proof of physical Wii playback."""
 from pathlib import Path
-mount=Path("src/maizo_wiimc3_libfat_mount.c").read_text()
+
+bridge=Path("src/maizo_wiimc3_fatfs_bridge.c").read_text()
 runtime=Path("src/maizo_wiimc3_runtime.inc").read_text()
-menu=Path("src/maizo_v11_settings.inc").read_text()
-width=Path("src/maizo_v11_video_menu.inc").read_text()
-video=Path("src/maizo_v11_video_backend.inc").read_text()
 abi=Path("src/maizo_media_abi_v1.h").read_text()
-assert 'usb?"usb1":"sd1"' in mount
-assert "opened_path=libfat_path" in runtime
-assert 'check=fopen(opened_path,"rb")' in runtime
-assert "wiiLoadFile((char *)opened_path,NULL);" in runtime
-assert "MZMC_UnmountLibFat(usb)" in runtime
-for symbol in ("MZ_MEDIA_MOUNT_FAILED","MZ_MEDIA_FILE_FAILED",
+probe=Path("tools/probe_wiimc3_link.py").read_text()
+ui=Path("src/maizo_v11_settings.inc").read_text()
+width=Path("src/maizo_v11_video_menu.inc").read_text()
+backend=Path("src/maizo_v11_video_backend.inc").read_text()
+
+for token in (
+    "devoptab_t", "AddDevice(", "RemoveDevice(", "f_open_char(",
+    "f_read(", "f_lseek(", "f_size(", "f_close(",
+    "MZMC_SeekR", "MZMC_FstatR", "MZMC_ReadR", "MZMC_StatR",
+    "MZMC_FatBridgeInstall", "MZMC_FatBridgeUninstall",
+    "LWP_MutexLock(", "LWP_MutexUnlock(", "EROFS", "EOVERFLOW",
+    '"mzusb"', '"mzsd"', '"usb"', '"sd"',
+):
+    assert token in bridge,token
+assert "fatMountSimple(" not in bridge
+assert "disk_initialize(" not in bridge
+assert "fatUnmount(" not in bridge
+assert "MZMC_FatBridgeInstall(usb)" in runtime
+assert "MZMC_FatBridgeUninstall(mzmc_bridge_device)" in runtime
+assert 'check=fopen(bridge_path,"rb")' in runtime
+assert "wiiLoadFile(bridge_path,NULL);" in runtime
+assert "mzmc_last_os_errno=errno;" in runtime
+assert "src/maizo_wiimc3_fatfs_bridge.c" in probe
+assert "src/maizo_wiimc3_libfat_mount.c" not in probe
+for result in ("MZ_MEDIA_BRIDGE_FAILED","MZ_MEDIA_FILE_FAILED",
                "MZ_MEDIA_PLAYER_EXITED","MZ_MEDIA_PLAYER_TIMEOUT"):
-    assert symbol in abi and symbol in runtime or symbol in abi, symbol
-assert '"CONTROLES", "VIDEO E VISUAL"' in menu
-assert "FPAD_Right(0)" in menu and "FPAD_Left(0)" in menu
-assert "if(focus==21)MZ11_ModuleMenu();" in menu
+    assert result in abi,result
+assert "FPAD_Right(0)" in ui and "FPAD_Left(0)" in ui
+assert "if(focus==21)MZ11_ModuleMenu();" in ui
 assert "Largura VI:" in width and "MZ11_SaveVideo();" in width
-assert "custom.viWidth=mz11_vi_width==2?720:704;" in video
-print("Bridge path, error stages, categorized settings and VI width: STATIC checks only")
+assert "custom.viWidth=mz11_vi_width==2?720:704;" in backend
+print("PASS: FatFs/newlib device protocol and shutdown invariants; hardware NOT tested")

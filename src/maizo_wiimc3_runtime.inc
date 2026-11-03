@@ -2,13 +2,13 @@
  * No process restart and no standalone DOL. Original codecs own video/audio.
  * The MPlayer thread is explicitly terminated before returning to the GUI.
  */
-extern int MZMC_MountLibFat(int usb);
-extern void MZMC_UnmountLibFat(int usb);
+extern int MZMC_FatBridgeInstall(int usb);
+extern void MZMC_FatBridgeUninstall(int usb);
 
 static lwp_t mzmc_player_thread=LWP_THREAD_NULL;
 static void *mzmc_player_stack=NULL,*mzmc_cache_stack=NULL;
 static volatile int mzmc_player_finished=1;
-static int mzmc_video_mem=0,mzmc_other_mem=0,mzmc_libfat_mount=-1;
+static int mzmc_video_mem=0,mzmc_other_mem=0,mzmc_bridge_device=-1;
 static int mzmc_saved_callbacks=0;
 static void (*mzmc_prev_gx_callback)(void)=NULL;
 static void (*mzmc_prev_vi_callback)(u32)=NULL;
@@ -82,9 +82,9 @@ static void MZMC_StopRuntime(void)
     if(mzmc_video_mem){RemoveMem2Area(MEM2_VIDEO);mzmc_video_mem=0;}
     if(mzmc_cache_stack){free(mzmc_cache_stack);mzmc_cache_stack=NULL;}
     if(mzmc_player_stack){free(mzmc_player_stack);mzmc_player_stack=NULL;}
-    if(mzmc_libfat_mount>=0){
-        MZMC_UnmountLibFat(mzmc_libfat_mount);
-        mzmc_libfat_mount=-1;
+    if(mzmc_bridge_device>=0){
+        MZMC_FatBridgeUninstall(mzmc_bridge_device);
+        mzmc_bridge_device=-1;
     }
     mzmc_playback_active=0;
     mzmc_at_idle=0;
@@ -100,9 +100,9 @@ static MZ_MediaResult MZMC_ModuleInit(const MZ_MediaHostV1 *host)
 static MZ_MediaResult MZMC_ModuleOpen(const char *path)
 {
     FILE *check=NULL;
-    char libfat_path[320];
-    const char *opened_path=path;
+    char bridge_path[320];
     const char *colon;
+    unsigned char signature[32];
     int usb,n,started=0,stopped=0;
     int path_length;
     MZ_MediaResult result=MZ_MEDIA_OK;
@@ -112,61 +112,42 @@ static MZ_MediaResult MZMC_ModuleOpen(const char *path)
     if(!strncmp(path,"usb:",4))usb=1;
     else if(!strncmp(path,"sd:",3))usb=0;
     else return MZ_MEDIA_FILE_FAILED;
-    /* The browser uses FatFs for "usb:" and "sd:". MPlayer uses
-     * newlib open()/fopen(), which requires a libfat devoptab. Never
-     * assume successful FatFs scanning means POSIX open is possible.
-     * Prefer an already-registered devoptab if one really opens the file.
-     * Otherwise use the numbered names from the original WiiMC (usb1/sd1)
-     * to avoid removing Nintendont's own device during cleanup. */
-    mzmc_libfat_mount=-1;
+    /* FatFs (Nintendont's live USB/SD driver) is already mounted.
+     * Register a newlib read-only device over that existing filesystem,
+     * not libfat's unrelated USB hardware driver. */
+    mzmc_bridge_device=-1;
     colon=strchr(path,':');
-    path_length=snprintf(libfat_path,sizeof(libfat_path),"%s%s",
-                         usb?"usb1":"sd1",colon);
-    if(path_length<0 || path_length>=(int)sizeof(libfat_path))
+    path_length=snprintf(bridge_path,sizeof(bridge_path),"%s%s",
+                         usb?"mzusb":"mzsd",colon);
+    if(path_length<0 || path_length>=(int)sizeof(bridge_path))
         return MZ_MEDIA_FILE_FAILED;
-    check=fopen(path,"rb");
+    snprintf(mzmc_last_path,sizeof(mzmc_last_path),"%s",bridge_path);
+    if(!MZMC_FatBridgeInstall(usb))
+        return MZ_MEDIA_BRIDGE_FAILED;
+    mzmc_bridge_device=usb;
+    /* Use exactly the original MPlayer's newlib path for read/seek probing. */
+    check=fopen(bridge_path,"rb");
     if(!check){
-        opened_path=libfat_path;
-        check=fopen(opened_path,"rb");
-        if(!check){
-            if(!MZMC_MountLibFat(usb)){
-                mzmc_last_os_errno=errno;
-                snprintf(mzmc_last_path,sizeof(mzmc_last_path),"%s",opened_path);
-                return MZ_MEDIA_MOUNT_FAILED;
-            }
-            mzmc_libfat_mount=usb;
-            check=fopen(opened_path,"rb");
-            if(!check){
-                mzmc_last_os_errno=errno;
-                snprintf(mzmc_last_path,sizeof(mzmc_last_path),"%s",opened_path);
-                MZMC_UnmountLibFat(usb);
-                mzmc_libfat_mount=-1;
-                return MZ_MEDIA_FILE_FAILED;
-            }
-        }
+        mzmc_last_os_errno=errno;
+        return MZ_MEDIA_FILE_FAILED;
     }
-    /* Pass precisely the path that newlib successfully opened to the
-     * *original* MPlayer. Never pass the FatFs-only path by accident. */
-    snprintf(mzmc_last_path,sizeof(mzmc_last_path),"%s",opened_path);
+    if(fread(signature,1,sizeof(signature),check)==0 && ferror(check)){
+        mzmc_last_os_errno=errno;
+        fclose(check);
+        return MZ_MEDIA_FILE_FAILED;
+    }
+    if(fseek(check,0,SEEK_SET)!=0){
+        mzmc_last_os_errno=errno;
+        fclose(check);
+        return MZ_MEDIA_FILE_FAILED;
+    }
     fclose(check);
     /* Original SSLC backend requires allocated Y/U/V textures in MEM2. */
-    if(!AddMem2Area(4*1024*1024,MEM2_VIDEO)){
-        if(mzmc_libfat_mount>=0){
-            MZMC_UnmountLibFat(usb);
-            mzmc_libfat_mount=-1;
-        }
+    if(!AddMem2Area(4*1024*1024,MEM2_VIDEO))
         return MZ_MEDIA_NO_MEMORY;
-    }
     mzmc_video_mem=1;
-    if(!AddMem2Area(5*1024*1024,MEM2_OTHER)){
-        RemoveMem2Area(MEM2_VIDEO);
-        mzmc_video_mem=0;
-        if(mzmc_libfat_mount>=0){
-            MZMC_UnmountLibFat(usb);
-            mzmc_libfat_mount=-1;
-        }
+    if(!AddMem2Area(5*1024*1024,MEM2_OTHER))
         return MZ_MEDIA_NO_MEMORY;
-    }
     mzmc_other_mem=1;
     GX_AllocTextureMemory();
 
@@ -199,7 +180,7 @@ static MZ_MediaResult MZMC_ModuleOpen(const char *path)
         usleep(10000);
     if(!mzmc_at_idle)return MZ_MEDIA_BAD_STATE;
     /* This is the ORIGINAL WiiMC's MPlayer control API. */
-    wiiLoadFile((char *)opened_path,NULL);
+    wiiLoadFile(bridge_path,NULL);
 
     for(n=0;;n++){
         MZ_MediaInput input;
