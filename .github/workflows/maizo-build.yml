@@ -564,6 +564,9 @@ jobs:
             ls -lh wiimc3/source/mplayer/libmplayerwii.a wiimc3/source/mplayer/ffmpeg/libavcodec/libavcodec.a
             powerpc-eabi-nm --print-file-name --undefined-only wiimc3/source/mplayer/libmplayerwii.a | grep -E " [U] " | sed -n "1,110p"
           '
+      - name: Experimentar vinculo estatico do MPlayer original ao MAIZO
+        run: |
+          python3 tools/probe_wiimc3_link.py source
       - name: Compilar com toolchain historica devkitPro
         run: |
           docker run --rm -v "$PWD/source:/work" -w /work devkitpro/devkitppc:20210619 sh -c 'make forced'

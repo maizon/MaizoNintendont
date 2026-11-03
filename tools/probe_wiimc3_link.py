@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""Real, linked WiiMC-SSLC v3 MPlayer/FFmpeg symbols, NO executable chainloading.
+This experimental test deliberately calls mplayer_main only for unreachable
+internal debug category 99 until the player lifecycle is safe to enter.
+"""
+from pathlib import Path
+import sys
+base=Path(sys.argv[1])
+mk=base/"loader/Makefile"
+s=mk.read_text()
+assert "LIBS\t:= -lfreetype" in s
+s=s.replace("LIBS\t:= -lfreetype", "LIBS\t:= -lmplayerwii -lavformat -lavcodec -lswscale -lavutil -lfreetype",1)
+s+="\n# WiiMC-SSLC v3 original codec object archives (not DOL).\n"
+for sub in ("source/mplayer","source/mplayer/ffmpeg/libavcodec","source/mplayer/ffmpeg/libavformat","source/mplayer/ffmpeg/libavutil","source/mplayer/ffmpeg/libswscale"):
+    s+=f"LDFLAGS += -L$(CURDIR)/../wiimc3/{sub}\n"
+mk.write_text(s)
+p=base/"loader/include/maizo_v05_impl.h"
+s=p.read_text()
+a="static void MZ12_RunSelectedMedia(int category)\n{"
+assert s.count(a)==1
+s=s.replace(a,"extern int mplayer_main(void);\n"+a+"\n    if(category==99)mplayer_main();\n",1)
+p.write_text(s)
+print("Experimental MPlayer symbols referenced and original WiiMC archives in loader link chain")
