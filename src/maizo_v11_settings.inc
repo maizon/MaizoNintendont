@@ -76,7 +76,13 @@ static void MZ11_UnifiedSettings(const gameinfo *gi,int count,int selected)
                 MZ7_Save();MZ_ReleaseTextures();
             }
         }
-        if(focus==21)MZ5_Confirm("MODULOS",
-            "WiiMC-SSLC: integracao pendente; fotos PNG ativas.");
+        if(focus==21){
+            char message[120];
+            MZ11_ScanModules();
+            snprintf(message,sizeof(message),
+              "%d modulo(s) detectado(s). Execucao ainda indisponivel.",
+              mz11_module_count);
+            MZ5_Confirm("MODULOS",message);
+        }
     }
 }
