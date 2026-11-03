@@ -13,7 +13,7 @@ assert "MZ12_PollInput(&input)" in s
 assert "MZ13_ReadAt" in s and "f_lseek" in s
 assert "MZ13_AVI_MAX_WIDTH 480" in s
 assert "MZ13_AVI_MAX_HEIGHT 360" in s
-assert "MZ13_Match(chunk,\"00db\")" in s
+assert "MZ13_Match(chunk,\"00db\")" in s and "MZ13_Match(chunk,\"00dc\")" in s
 assert "GRRLIB_FlushTex(mz13_avi.tex)" in s
 assert "MZ11_BootDol(" not in s
 assert "#include <libav" not in a and "mplayer_main(" not in a

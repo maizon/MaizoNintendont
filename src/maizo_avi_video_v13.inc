@@ -192,7 +192,7 @@ static int MZ13_NextFrame(void)
                 pos=body+4u;continue;
             }
         }
-        if(MZ13_Match(chunk,"00db") &&
+        if((MZ13_Match(chunk,"00db") || MZ13_Match(chunk,"00dc")) &&
            len>=mz13_avi.frame_bytes &&
            len<=mz13_avi.frame_bytes+4u){
             if(!MZ13_ReadAt(&mz13_avi.file,body,
