@@ -53,7 +53,7 @@ mp=base/"wiimc3/source/mplayer/mplayer.c"
 core=mp.read_text()
 tag='#include "config.h"'
 assert core.count(tag)==1
-core=core.replace(tag,tag+"\n#ifdef GEKKO\n"
+core=core.replace(tag,tag+"\n#ifndef MAXPATHLEN\n#define MAXPATHLEN 1024\n#endif\n#ifdef GEKKO\n"
     "volatile int mzmc_exit_requested=0;\n"
     "volatile int mzmc_at_idle=0;\n#endif\n",1)
 idle="do \n{\n  usleep(50000);"
