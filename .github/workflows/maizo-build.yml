@@ -571,7 +571,7 @@ jobs:
             CC=/opt/devkitpro/devkitPPC/bin/powerpc-eabi-gcc \
             AR=/opt/devkitpro/devkitPPC/bin/powerpc-eabi-ar \
             RANLIB=/opt/devkitpro/devkitPPC/bin/powerpc-eabi-ranlib \
-            ./configure --host=powerpc-eabi --prefix=/work/wiimc3/portlibs --disable-shared --enable-static
+            sh ./configure --host=powerpc-eabi --prefix=/work/wiimc3/portlibs --disable-shared --enable-static
             make -j2
             make install
           '
