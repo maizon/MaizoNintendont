@@ -310,3 +310,9 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - Limitações: receptor USB precisa ser enumerado pelo IOS; não há medição comprovada do bit SELECT do controle do usuário; retorno completo ainda depende de forwarder instalado, título de canal válido e teste Wii real. Não alegar que SELECT já retorna ao Maizo automaticamente.
 - Intervalo efetivamente trabalhado da lista: **1–1 (PARCIAL)**; **0 novos itens concluídos**; acumulado anterior de **5/189** (implementações de código com CI histórico, ainda sem prova em Wii real). Próximo item **1**.
 - Último commit antes da mudança: `bf151337c4c9956490ea807876ef4d65a2353724`. O novo CI deverá ser conferido antes de alegar compilação aprovada.
+
+## Rodada sob o prompt de 20 itens — reforço do retorno (03/11/2026)
+- Foi retomado o **item 1**, ainda **PARCIAL**: SELECT/HID ainda precisa da ligação real de gameplay ao canal forwarder instalado e de ensaio em Wii. Itens 2–5 mantidos parciais e dependentes; não pular sequência.
+- Implementação concreta de segurança: em `tools/integrate_v07_return.py`, o carregador só considera `boot.dol` elegível se todas as seções não vazias tiverem offsets, tamanhos e destinos MEM1/MEM2 coerentes e o entry point estiver contido em uma seção de texto. Rejeita arquivo truncado, inválido ou acima de 32 MiB. O kernel/GameCube não é alterado.
+- Nova verificação automatizada de C de produção: `tools/test_return_dol_header.py` compila a função exata extraída do patch com GCC host e executa casos válidos/inválidos. CI continua compilando com devkitPro; não é prova de Wii real.
+- Progresso nesta execução: **0 itens novos concluídos** (meta 20, bloqueado no 1); acumulado histórico relatado **5/189** sem validação física; próximo **item 1**. Conferir conclusão do CI deste commit antes de declarar build verde.

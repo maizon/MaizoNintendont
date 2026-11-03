@@ -515,6 +515,7 @@ jobs:
           python3 tools/integrate_v07_cheats.py source
           python3 tools/integrate_v07_return.py source
           python3 tools/test_return_v07.py source
+          python3 tools/test_return_dol_header.py
           python3 tools/integrate_v07_session.py source
           python3 tools/test_session_v07.py source
           python3 tools/integrate_v08_hid.py source

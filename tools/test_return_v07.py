@@ -23,7 +23,10 @@ assert '"%s:/apps/MaizoNintendont/return_title.cfg"' in s
 assert "MZ_RETURN_TITLE_OFFSET 0xE62" in s
 assert "u8 hdr[0xE4];" in s
 assert "result=f_read(&f,hdr,sizeof(hdr),&got);" in s
-assert "size<=f_size(&f)-off && entry!=0" in s
+assert "MZ_DolHeaderValid(hdr,bytes)" in s
+assert "if(off<0xE4 || off>bytes || sz>bytes-off)return 0;" in s
+assert "if(i<7 && entry>=addr && entry-addr<sz)" in s
+assert "if(sz>limit-addr)return 0;" in s
 assert not re.search(r"\b(es_launchtitle|ES_LaunchTitle)\s*\(\s*title\b",s)
 # Reference ordering matches USB Loader GX title-byte encoding; all byte positions in range.
 indices=[0,1,8,9,4,5,12,13]

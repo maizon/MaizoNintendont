@@ -34,34 +34,61 @@ insert=r'''
  */
 #define MZ_RETURN_STUB_SIZE 0x1800
 #define MZ_RETURN_TITLE_OFFSET 0xE62
+/* A DOL header has 7 text and 11 data segments, all big-endian. */
+static u32 MZ_DolWord(const u8 *buf,unsigned int pos)
+{
+    return ((u32)buf[pos]<<24)|((u32)buf[pos+1]<<16)|
+           ((u32)buf[pos+2]<<8)|buf[pos+3];
+}
+/*
+ * Header-only check: do not execute/read a DOL from here. A forwarder will
+ * load it later. Reject truncated/out-of-memory-range sections and entries
+ * outside executable text to avoid redirecting to junk placeholders.
+ */
+static int MZ_DolHeaderValid(const u8 *h,u32 bytes)
+{
+    u32 entry=MZ_DolWord(h,0xE0);
+    int hasEntry=0,i;
+    if(bytes<4096 || bytes>32*1024*1024)return 0;
+    for(i=0;i<18;i++){
+        const unsigned int slot=(unsigned int)(i<7?i:i-7);
+        u32 off=MZ_DolWord(h,(i<7?0:0x1C)+slot*4);
+        u32 addr=MZ_DolWord(h,(i<7?0x48:0x64)+slot*4);
+        u32 sz=MZ_DolWord(h,(i<7?0x90:0xAC)+slot*4);
+        u32 limit;
+        if(!sz)continue;
+        if(off<0xE4 || off>bytes || sz>bytes-off)return 0;
+        if(addr>=0x80000000u && addr<0x81800000u)
+            limit=0x81800000u;
+        else if(addr>=0x90000000u && addr<0x94000000u)
+            limit=0x94000000u;
+        else return 0;
+        if(sz>limit-addr)return 0;
+        if(i<7 && entry>=addr && entry-addr<sz)
+            hasEntry=1;
+    }
+    return hasEntry;
+}
 static int MZ_RootHasDol(const char *root)
 {
     char path[96];
     FIL f;
     FRESULT result;
+    u8 hdr[0xE4];
+    UINT got=0;
+    u32 bytes;
     snprintf(path,sizeof(path),"%s:/apps/Maizo/boot.dol",root);
     result=f_open_char(&f,path,FA_READ|FA_OPEN_EXISTING);
     if(result!=FR_OK)return 0;
-    /* A valid launcher DOL is much larger than an empty placeholder. */
-    /* Size alone accepts arbitrary data. Check the DOL text section and entry. */
-    if(f_size(&f)>=4096){
-        u8 hdr[0xE4];
-        UINT got=0;
-        result=f_read(&f,hdr,sizeof(hdr),&got);
-        if(result==FR_OK && got==sizeof(hdr)){
-            u32 off=((u32)hdr[0]<<24)|((u32)hdr[1]<<16)|
-                    ((u32)hdr[2]<<8)|hdr[3];
-            u32 size=((u32)hdr[0x90]<<24)|((u32)hdr[0x91]<<16)|
-                     ((u32)hdr[0x92]<<8)|hdr[0x93];
-            u32 entry=((u32)hdr[0xE0]<<24)|((u32)hdr[0xE1]<<16)|
-                      ((u32)hdr[0xE2]<<8)|hdr[0xE3];
-            result=(off>=sizeof(hdr) && off<f_size(&f) &&
-                    size>0 && size<=f_size(&f)-off && entry!=0)
-                   ?FR_OK:FR_INVALID_OBJECT;
-        }else result=FR_INVALID_OBJECT;
-    }else result=FR_INVALID_OBJECT;
+    if(f_size(&f)>32u*1024u*1024u){
+        f_close(&f);
+        return 0;
+    }
+    bytes=(u32)f_size(&f);
+    result=f_read(&f,hdr,sizeof(hdr),&got);
     f_close(&f);
-    return (result==FR_OK);
+    return result==FR_OK && got==sizeof(hdr) &&
+           MZ_DolHeaderValid(hdr,bytes);
 }
 static int MZ_ParseReturnTitle(const char *root,u64 *value)
 {
