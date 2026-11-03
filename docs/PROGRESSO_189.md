@@ -53,14 +53,14 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 
 - **27.** [PARCIAL — GX v0.8 EM CI] Refinar o carrossel horizontal para reproduzir melhor a referência visual escolhida.
 - **28.** [PARCIAL — GX v0.8 EM CI] Implementar animações de deslocamento entre capas.
-- **29.** [PENDENTE] Implementar transições suaves entre telas.
+- **29.** [NECESSITA TESTE EM WII REAL — v0.9/CI A CONFIRMAR] Implementar transições suaves entre telas.
 - **30.** [PARCIAL — GX v0.8 EM CI] Criar efeito de destaque animado na capa selecionada.
 - **31.** [PARCIAL — GX v0.8 EM CI] Implementar rolagem automática de nomes longos.
-- **32.** [PENDENTE] Criar fundos dinâmicos utilizando artes dos jogos.
+- **32.** [NECESSITA TESTE EM WII REAL — v0.9/CI A CONFIRMAR] Criar fundos dinâmicos utilizando artes dos jogos.
 - **33.** [PARCIAL — GX v0.8 EM CI] Adicionar banners dos jogos à tela inicial.
 - **34.** [PARCIAL — GX v0.8 EM CI] Adicionar logos transparentes dos jogos.
-- **35.** [PENDENTE] Implementar pré-visualização de screenshots.
-- **36.** [PENDENTE] Criar animação leve ao abrir o menu de opções.
+- **35.** [NECESSITA TESTE EM WII REAL — v0.9/CI A CONFIRMAR] Implementar pré-visualização de screenshots.
+- **36.** [NECESSITA TESTE EM WII REAL — v0.9/CI A CONFIRMAR] Criar animação leve ao abrir o menu de opções.
 - **37.** [PENDENTE] Implementar animações de entrada e saída dos painéis.
 - **38.** [PARCIAL — GX v0.8 EM CI] Criar seletor de cores de destaque.
 - **39.** [PARCIAL — GX v0.8 EM CI] Implementar temas adicionais.
@@ -316,3 +316,14 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - Implementação concreta de segurança: em `tools/integrate_v07_return.py`, o carregador só considera `boot.dol` elegível se todas as seções não vazias tiverem offsets, tamanhos e destinos MEM1/MEM2 coerentes e o entry point estiver contido em uma seção de texto. Rejeita arquivo truncado, inválido ou acima de 32 MiB. O kernel/GameCube não é alterado.
 - Nova verificação automatizada de C de produção: `tools/test_return_dol_header.py` compila a função exata extraída do patch com GCC host e executa casos válidos/inválidos. CI continua compilando com devkitPro; não é prova de Wii real.
 - Progresso nesta execução: **0 itens novos concluídos** (meta 20, bloqueado no 1); acumulado histórico relatado **5/189** sem validação física; próximo **item 1**. Conferir conclusão do CI deste commit antes de declarar build verde.
+
+## Sessão de avanço contínuo — v0.9 GX/arte (03/11/2026)
+- **Repositório auditado**: branch `main` no commit anterior `7642b61aae4b259e42486c3adc8ce6f090211b71`; build prévia `41584490995` foi aprovada, sem Wii físico. Nenhuma alteração de terceiro encontrada no HEAD consultado.
+- **Cursor preservado e separado**: primeiro item ainda pendente fisicamente **1** (SELECT → Maizo). Sequência 2–5 depende do forwarder e de validação no Wii; 6–10 possuem código prévio/CI mas não prova física; 11–26 incluem casos dependentes de receptores USB que não enumeram, XInput e relatórios HID sem amostras verificáveis no Wii. Todas as linhas 1–28 continuam com seus status anteriores; não são contadas novamente.
+- **Desenvolvimento independente em ordem**: 27–28 previamente parciais, 29 novo, 30–31 previamente parciais, 32 novo, 33–34 previamente parciais, 35 e 36 novos. Nenhum salto silencioso sobre 1–28; os bloqueios continuam abertos. Próximo item novo elegível **37**.
+- **29 / transição Home→Biblioteca**: `src/maizo_v09_visual.inc` e `tools/integrate_v09_visual.py` desenham fade de entrada de 8 quadros via GX, sem alocar framebuffer e parando o redraw ao fim.
+- **32 / fundos dinâmicos por jogo**: arte selecionada em `artpref_<ID>.bin` (screenshot, fundo ou alternativa) cobre somente a área de conteúdo 640×379, com filtro grafite para leitura, cache por Game ID+dispositivo e fallback para banner quando a arte selecionada não existe.
+- **35 / screenshot**: botão X nos detalhes do jogo abre visualizador de screenshot local `screenshots/<ID>.png` por caminho validado e loader PNG com tamanho/dimensões limitados; libera a textura ao fechar. Também existe a galeria v0.8; não introduz download fictício.
+- **36 / entrada do menu de opções**: detalhes e configurações da UI recebem fade leve de 8 quadros usando os mesmos retângulos GX; sem modificar o fluxo de boot/GameCube.
+- **Verificações**: `tools/test_visual_v09.py` confere a integração de produção e `tools/test_v09_runtime.py` compila o código C de transição extraído de `src/maizo_v09_visual.inc` e testa limites, estado e número de quadros. Integração e compilação devkitPro são executadas no workflow. **CI do novo commit ainda precisa ser consultado; não marcar como validado antes de SUCCESS.**
+- **Resultado declarado no arquivo antes do CI**: quatro implementações de UI aguardando CI/Wii real; nenhum resultado físico alegado. Acumulado historicamente validado em CI antes deste commit: **5/189**. Os itens que dependem de Wii real continuam pendentes de validação física. Cursor de novos trabalhos viáveis: **37**, sem abandonar o item 1.

@@ -528,6 +528,10 @@ jobs:
           python3 tools/test_padprofile_v08.py source
           python3 tools/integrate_v08_art.py source
           python3 tools/test_art_v08.py source
+          python3 tools/integrate_v09_visual.py source
+          python3 tools/test_visual_v09.py source
+          python3 tools/test_v09_runtime.py
+          python3 -m py_compile tools/integrate_v09_visual.py tools/test_visual_v09.py tools/test_v09_runtime.py
           python3 -m unittest discover -s tools -p 'test_select_power.py' -v
           python3 -m py_compile tools/integrate_v08_hid.py tools/test_hid_v08.py
           python3 -m py_compile tools/integrate_v07.py tools/integrate_v07_cheats.py tools/generate_assets_v07.py tools/package_v07.py
