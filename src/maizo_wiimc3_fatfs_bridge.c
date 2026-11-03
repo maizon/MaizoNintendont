@@ -90,11 +90,9 @@ static int MZMC_OpenR(struct _reent *r,void *fileStruct,
     file->opened=1;
     return 0;
 }
-/* Newlib passes a pointer to the per-fd fileStruct as its fd argument on PPC.
- * Historical devkitPPC versions type this parameter as int (32-bit).
- */
-static MZMC_File *MZMC_Fd(int fd) {return (MZMC_File*)(uintptr_t)(unsigned int)fd;}
-static int MZMC_CloseR(struct _reent *r,int fd)
+/* devkitPro newlib passes its allocated per-fd fileStruct pointer directly. */
+static MZMC_File *MZMC_Fd(void *fd) {return (MZMC_File*)fd;}
+static int MZMC_CloseR(struct _reent *r,void *fd)
 {
     MZMC_File *file=MZMC_Fd(fd);
     FRESULT fr;
@@ -106,7 +104,7 @@ static int MZMC_CloseR(struct _reent *r,int fd)
     if(fr!=FR_OK){MZMC_SetFsError(r,fr);return -1;}
     return 0;
 }
-static ssize_t MZMC_ReadR(struct _reent *r,int fd,char *data,size_t amount)
+static ssize_t MZMC_ReadR(struct _reent *r,void *fd,char *data,size_t amount)
 {
     MZMC_File *file=MZMC_Fd(fd);
     UINT got=0;
@@ -121,7 +119,7 @@ static ssize_t MZMC_ReadR(struct _reent *r,int fd,char *data,size_t amount)
     if(fr!=FR_OK){MZMC_SetFsError(r,fr);return -1;}
     return (ssize_t)got;
 }
-static off_t MZMC_SeekR(struct _reent *r,int fd,off_t pos,int whence)
+static off_t MZMC_SeekR(struct _reent *r,void *fd,off_t pos,int whence)
 {
     MZMC_File *file=MZMC_Fd(fd);
     int64_t target;
@@ -135,9 +133,8 @@ static off_t MZMC_SeekR(struct _reent *r,int fd,off_t pos,int whence)
         LWP_MutexUnlock(mzmc_fat_mutex);
         r->_errno=EINVAL;return (off_t)-1;
     }
-    /* The linked 32-bit original MPlayer uses signed off_t. Never wrap an
-     * offset on larger FAT32 media: fail with EOVERFLOW, not corrupted seek. */
-    if(target<0 || target>INT32_MAX){
+    /* devkitPPC newlib off_t is 64-bit. FatFs FSIZE_t may be 32-bit. */
+    if(target<0 || (sizeof(FSIZE_t)<=4 && (uint64_t)target>UINT32_MAX)){
         LWP_MutexUnlock(mzmc_fat_mutex);
         r->_errno=(target<0?EINVAL:EOVERFLOW);
         return (off_t)-1;
@@ -147,7 +144,7 @@ static off_t MZMC_SeekR(struct _reent *r,int fd,off_t pos,int whence)
     if(fr!=FR_OK){MZMC_SetFsError(r,fr);return (off_t)-1;}
     return (off_t)target;
 }
-static int MZMC_FstatR(struct _reent *r,int fd,struct stat *st)
+static int MZMC_FstatR(struct _reent *r,void *fd,struct stat *st)
 {
     MZMC_File *file=MZMC_Fd(fd);
     uint64_t length;
@@ -155,7 +152,7 @@ static int MZMC_FstatR(struct _reent *r,int fd,struct stat *st)
     LWP_MutexLock(mzmc_fat_mutex);
     length=(uint64_t)f_size(&file->file);
     LWP_MutexUnlock(mzmc_fat_mutex);
-    if(length>INT32_MAX){r->_errno=EOVERFLOW;return -1;}
+    if(sizeof(off_t)<=4 && length>INT32_MAX){r->_errno=EOVERFLOW;return -1;}
     memset(st,0,sizeof(*st));
     st->st_size=(off_t)length;
     st->st_mode=S_IFREG|0444;
@@ -167,13 +164,13 @@ static int MZMC_StatR(struct _reent *r,const char *path,struct stat *st)
 {
     MZMC_File file;
     if(MZMC_OpenR(r,&file,path,O_RDONLY,0)!=0)return -1;
-    if(MZMC_FstatR(r,(int)(uintptr_t)&file,st)!=0){
-        MZMC_CloseR(r,(int)(uintptr_t)&file);
+    if(MZMC_FstatR(r,&file,st)!=0){
+        MZMC_CloseR(r,&file);
         return -1;
     }
-    return MZMC_CloseR(r,(int)(uintptr_t)&file);
+    return MZMC_CloseR(r,&file);
 }
-static ssize_t MZMC_WriteR(struct _reent *r,int fd,const char *buf,size_t len)
+static ssize_t MZMC_WriteR(struct _reent *r,void *fd,const char *buf,size_t len)
 {
     (void)fd;(void)buf;(void)len;
     r->_errno=EROFS;return -1;
@@ -211,8 +208,7 @@ int MZMC_FatBridgeInstall(int usb)
             LWP_MutexDestroy(mzmc_fat_mutex);
             mzmc_fat_mutex_ready=0;
         }
-        errno=EMFILE;
-        return 0;
+        errno=EMFILE;return 0;
     }
     mzmc_fat_registered[slot]=1;
     return 1;
