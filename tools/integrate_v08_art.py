@@ -33,7 +33,7 @@ b=once(b,"if(focus==4)MZ5_Favorite(g);",
   "            if(focus==5)MZ8_ArtDetails(g);")
 s=s[:start]+b+s[end:]
 s=once(s,
-  "static void MZ8_DrawHomeArt(const gameinfo *g)\\n{",
+  "static void MZ8_DrawHomeArt(const gameinfo *g)\n{",
   "static int MZ8_ArtPrefType(const char *id);\n"
   "static const char *MZ8_ArtFolder(int idx);\n"
   "static void MZ8_DrawHomeArt(const gameinfo *g)")

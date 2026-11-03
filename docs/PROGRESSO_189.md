@@ -296,3 +296,9 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - Commits: https://github.com/maizon/MaizoNintendont/commit/7a0b015068a690c5779ca0e3b4eb891d534dcbf5 e https://github.com/maizon/MaizoNintendont/commit/928d03fc04e612ade5d8f3cd3dd63e77e393eaeb
 - CI do último commit: nenhuma execução/status disponível no momento da consulta; **não** declarar teste ou build aprovado.
 - Bloqueio: SELECT no runtime GameCube, shutdown seguro, forwarder instalado e validação em Wii real ainda faltam. Próximo item: **1**. Concluídos nesta execução: **0**; acumulado comprovado anteriormente: **5/189**, sem teste físico.
+
+## Execução consolidada — correção de integração de artes (03/11/2026)
+- Primeiro pendente permanece **1 (PARCIAL)**; não foi implementado SELECT no runtime GameCube.
+- CI anterior 41580535184 falhou antes da compilação: `integrate_v08_art.py` buscava uma sequência literal `\\n` em vez de quebra de linha no código gerado `MZ8_DrawHomeArt`.
+- Corrigido o anchor do integrador de artes para localizar a assinatura real. Esta correção de pipeline **não** contabiliza nenhum item da lista como concluído; compilação e Wii real ainda dependem de validação.
+- Itens trabalhados da lista: 1–1 (bloqueio mantido); novos itens concluídos: 0; acumulado anterior: 5/189, sujeito a revalidação.
