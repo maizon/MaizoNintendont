@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 p=Path(sys.argv[1])/"loader/include/maizo_v05_impl.h"
 s=p.read_text()
-photo=("static bool MZ5_PNGInfo(const u8 *png,u32 size,u32 *w,u32 *h);\n"\n       +Path("src/maizo_v11_photo.inc").read_text())
+photo='static bool MZ5_PNGInfo(const u8 *png,u32 size,u32 *w,u32 *h);\n'+Path("src/maizo_v11_photo.inc").read_text()
 def once(old,new):
     global s
     assert s.count(old)==1,(old[:95],s.count(old))
