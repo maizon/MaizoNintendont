@@ -11,6 +11,7 @@ prod=visual[a:b]
 assert "MZ9_DrawViewFade" in prod and "MZ9_DrawMenuFade" in prod
 harness=r"""
 #include <stdint.h>
+#include <stdbool.h>
 #include <stdio.h>
 typedef uint32_t u32;
 #define MZ9_FADE_FRAMES 8

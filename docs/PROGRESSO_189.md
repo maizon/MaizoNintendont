@@ -332,3 +332,8 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - Commit `e968dd5f980f289748642737935181eb22d82f49` provocou falha antes da compilação no job `41585960980`. Erro: a substituição de `int focus=0;` estava escopada até a definição de cheats, incluindo outros menus, e encontrou três ocorrências.
 - Correção do integrador: limitar a transformação ao corpo completo da função `MZ5_Details`, até seu `return false` final. Isso preserva os demais menus sem modificá-los. O commit corretivo não representa novos itens e necessita confirmação do CI.
 - Permanece proibido contar 29,32,35,36 antes de validação automatizada integral; teste no Wii real continua pendente. Primeiro item fisicamente aberto: **1**. Próximo item de desenvolvimento: **37** após validação de v0.9.
+
+## Rodada de correção do teste host v0.9
+- CI `41586180425` confirmou integração de produção `PASS: v0.9 visual integration`, mas o teste de GCC host falhou ao compilar o C extraído porque o harness omitia `#include <stdbool.h>` para `true`; não se trata de erro de hardware ou do renderer GX.
+- Corrigido `tools/test_v09_runtime.py` incluindo o cabeçalho C99 necessário. A compilação do DOL permanece sem validação na execução anterior, e o novo CI deve ser verificado.
+- Este é um commit corretivo separado porque o GitHub não permite corrigir código de commits publicados sem outro commit ou reescrever histórico, e **force push é proibido**. Não atribuir novo item concluído a esta correção.
