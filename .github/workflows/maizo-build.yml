@@ -579,6 +579,10 @@ jobs:
         run: |
           python3 tools/probe_wiimc3_link.py source
           docker run --rm -v "$PWD/source:/work" -w /work devkitpro/devkitppc:20210619 sh -ec '
+            # Upstream archives include Windows-generated .d files with D: paths.
+            # GNU Make treats those as syntax (multiple target patterns).
+            # Regenerate only dependency metadata; keep authentic WiiMC objects.
+            find /work/wiimc3/source/mplayer -type f -name "*.d" -delete
             cd /work/wiimc3/source/mplayer
             make -f Makefile mplayer.o
             /opt/devkitpro/devkitPPC/bin/powerpc-eabi-ar r libmplayerwii.a mplayer.o
