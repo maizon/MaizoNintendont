@@ -1,7 +1,7 @@
 name: MaizoNintendont - primeira compilacao
 on:
   push:
-    branches: [main, v0.5-build, v0.6-build, fix-v061-pad-navigation]
+    branches: [main, v0.5-build, v0.6-build, fix-v061-pad-navigation, dolphin-preview]
   workflow_dispatch:
 permissions:
   contents: read
@@ -506,6 +506,10 @@ jobs:
         run: |
           python3 tools/fix_controls_v061.py source
           python3 -m py_compile tools/fix_controls_v061.py
+      - name: Usar a mesma UI v0.6.1 com backend offline Dolphin
+        run: |
+          python3 tools/integrate_dolphin.py source
+          python3 -m py_compile tools/integrate_dolphin.py
       - name: Compilar com toolchain historica devkitPro
         run: |
           docker run --rm -v "$PWD/source:/work" -w /work devkitpro/devkitppc:20210619 sh -c 'make forced'
@@ -516,6 +520,6 @@ jobs:
       - name: Publicar artefato de teste
         uses: actions/upload-artifact@v4
         with:
-          name: MaizoNintendont-v0.6.1-Wii-untested
+          name: MaizoNintendont-v0.6.1-Dolphin-Preview-Exact-UI
           path: source/nintendont/boot.dol
           if-no-files-found: error
