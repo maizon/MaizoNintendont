@@ -33,6 +33,9 @@ for callback in ("MZMC_CloseR","MZMC_ReadR","MZMC_SeekR",
     assert callback+"(struct _reent *r,void *fd" in bridge,callback
 assert "target>INT32_MAX" not in bridge
 assert "sizeof(FSIZE_t)<=4" in bridge
+assert "mzmc_exit_requested" in bridge
+assert "r->_errno=EINTR" in bridge
+assert "mzmc_exit_requested=0;" in runtime
 assert "MZMC_FatBridgeInstall(usb)" in runtime
 assert "MZMC_FatBridgeUninstall(mzmc_bridge_device)" in runtime
 assert "MZMC_GXTexturesReady()" in runtime

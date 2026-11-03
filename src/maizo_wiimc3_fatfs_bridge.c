@@ -31,6 +31,7 @@ typedef struct {
     int opened;
 } MZMC_File;
 
+extern volatile int mzmc_exit_requested;
 static mutex_t mzmc_fat_mutex;
 static int mzmc_fat_mutex_ready=0;
 static int mzmc_fat_registered[2]={0,0};
@@ -82,6 +83,7 @@ static int MZMC_OpenR(struct _reent *r,void *fileStruct,
     if(!file || !MZMC_MapPath(path,target)){
         r->_errno=EINVAL;return -1;
     }
+    if(mzmc_exit_requested){r->_errno=EINTR;return -1;}
     memset(file,0,sizeof(*file));
     LWP_MutexLock(mzmc_fat_mutex);
     fr=f_open_char(&file->file,target,FA_READ|FA_OPEN_EXISTING);
@@ -110,6 +112,7 @@ static ssize_t MZMC_ReadR(struct _reent *r,void *fd,char *data,size_t amount)
     UINT got=0;
     FRESULT fr;
     if(!file || !file->opened){r->_errno=EBADF;return -1;}
+    if(mzmc_exit_requested){r->_errno=EINTR;return -1;}
     if(!amount)return 0;
     if(!data){r->_errno=EINVAL;return -1;}
     if(amount>(size_t)UINT_MAX)amount=(size_t)UINT_MAX;
@@ -125,6 +128,7 @@ static off_t MZMC_SeekR(struct _reent *r,void *fd,off_t pos,int whence)
     int64_t target;
     FRESULT fr;
     if(!file || !file->opened){r->_errno=EBADF;return -1;}
+    if(mzmc_exit_requested){r->_errno=EINTR;return (off_t)-1;}
     LWP_MutexLock(mzmc_fat_mutex);
     if(whence==SEEK_SET)target=pos;
     else if(whence==SEEK_CUR)target=(int64_t)file->file.fptr+pos;

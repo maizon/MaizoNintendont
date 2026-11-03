@@ -113,6 +113,8 @@ static MZ_MediaResult MZMC_ModuleOpen(const char *path)
     MZ_MediaResult result=MZ_MEDIA_OK;
     mzmc_last_os_errno=0;
     mzmc_last_path[0]=0;
+    /* Previous playback may have set cancellation. Reset before I/O probe. */
+    mzmc_exit_requested=0;
     if(!path)return MZ_MEDIA_FILE_FAILED;
     if(!strncmp(path,"usb:",4))usb=1;
     else if(!strncmp(path,"sd:",3))usb=0;

@@ -75,6 +75,7 @@ MAIN=r"""
 #include <errno.h>
 #include "sys/iosupport.h"
 #include "ff_utf8.h"
+volatile int mzmc_exit_requested=0;
 static const devoptab_t *devices[2];
 static const char payload[]="MAIZO original MPlayer test bytes";
 int FindDevice(const char *name){
@@ -119,6 +120,10 @@ int main(void){
     d=devices[0];assert(d && d->structSize>0);
     f=calloc(1,(size_t)d->structSize);assert(f);
     assert(d->open_r(&r,f,"mzusb:/media/videos/test.mp4",O_RDONLY,0)==0);
+    mzmc_exit_requested=1;
+    assert(d->read_r(&r,f,buf,5)==-1 && r._errno==EINTR);
+    assert(d->seek_r(&r,f,2,SEEK_SET)==(off_t)-1 && r._errno==EINTR);
+    mzmc_exit_requested=0;
     assert(d->read_r(&r,f,buf,5)==5 && !memcmp(buf,"MAIZO",5));
     assert(d->seek_r(&r,f,2,SEEK_SET)==2);
     assert(d->read_r(&r,f,buf,5)==5 && !memcmp(buf,"IZO o",5));
@@ -126,7 +131,9 @@ int main(void){
     assert(d->seek_r(&r,f,0,SEEK_END)==(off_t)(sizeof(payload)-1));
     assert(d->read_r(&r,f,buf,5)==0);
     assert(d->seek_r(&r,f,-5,SEEK_SET)==(off_t)-1 && r._errno==EINVAL);
-    assert(d->close_r(&r,f)==0);
+    mzmc_exit_requested=1;
+    assert(d->close_r(&r,f)==0); /* release must work during cancellation */
+    mzmc_exit_requested=0;
     assert(d->read_r(&r,f,buf,1)==-1 && r._errno==EBADF);
     assert(d->open_r(&r,f,"mzusb:/missing.mp4",O_RDONLY,0)==-1 &&
            r._errno==ENOENT);
