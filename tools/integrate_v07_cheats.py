@@ -79,7 +79,7 @@ static bool MZ7_LoadCheatTXT(const char *id)
             if(!line[0])current=-1;
             else if(MZ7_CheatCodeLine(line) && current>=0){
                 char left[9],right[9];
-                if(mz7_num_words+2>=MZ7_MAX_CHEAT_WORDS)break;
+                if(mz7_num_words+2>MZ7_MAX_CHEAT_WORDS)break;
                 memcpy(left,line,8);left[8]=0;
                 memcpy(right,line+9,8);right[8]=0;
                 mz7_words[mz7_num_words++]=(u32)strtoul(left,NULL,16);
@@ -182,6 +182,8 @@ static bool MZ7_ValidRemoteTXT(const u8 *data,unsigned int len,const char *id)
     unsigned int start=0,i,j;
     bool found=false;
     if(!data||!id||len<20||len>=MZ7_MAX_TXT)return false;
+    /* An embedded NUL would hide an unvalidated suffix from the TXT parser. */
+    if(memchr(data,0,len)!=NULL)return false;
     if(len>=3&&!memcmp(data,"\xef\xbb\xbf",3))start=3;
     if(start+7>=len||memcmp(data+start,id,6)!=0||
        (data[start+6]!='\n'&&data[start+6]!='\r'))return false;

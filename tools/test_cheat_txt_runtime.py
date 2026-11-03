@@ -36,8 +36,10 @@ int main(void){
     CHECK("wrong ID",!MZ7_ValidRemoteTXT((const u8*)wrong,(unsigned int)strlen(wrong),"GALE01"));
     CHECK("invalid hex",!MZ7_ValidRemoteTXT((const u8*)invalid,(unsigned int)strlen(invalid),"GALE01"));
     CHECK("fake suffix",!MZ7_ValidRemoteTXT((const u8*)junk,(unsigned int)strlen(junk),"GALE01"));
+    {const char embedded[]="GALE01\nMelee\n\nHack\n041C3374 38030000\n\0<html>";
+     CHECK("embedded NUL",!MZ7_ValidRemoteTXT((const u8*)embedded,sizeof(embedded)-1,"GALE01"));}
     CHECK("empty",!MZ7_ValidRemoteTXT((const u8*)good,0,"GALE01"));
-    puts("PASS: compiled production Gecko TXT validation (8 cases)");
+    puts("PASS: compiled production Gecko TXT validation (9 cases)");
     return 0;
 }
 '''
