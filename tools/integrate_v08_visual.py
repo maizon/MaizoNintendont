@@ -121,7 +121,7 @@ s=once(s,"        if(focus==18)break;",
     "        if(focus==18)break;\n        if(focus==19)MZ8_VisualMenu();")
 impl.write_text(s)
 s=menu.read_text()
-old="                      ctx.redraw=false;"
+old="ctx.redraw=false;"
 s=once(s,old,old+"\n"
        "                      /* Continue rendering only while a visual transition\n"
        "                       * or a long-title marquee is actively animating. */\n"
