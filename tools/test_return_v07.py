@@ -18,7 +18,8 @@ assert s.index("MZ_PrepareReturnStub();")<s.index("memcpy((void*)0x93010010, loa
 assert "memcmp(stub+4,\"STUBHAXX\",8)!=0" in s
 assert "ES_GetNumTicketViews(title,&views)" in s
 assert "if((id>>32)!=0x00010001ULL)return 0;" in s
-assert '"%s:/apps/Maizo/boot.dol"' in s\nassert '"%s:/apps/MaizoNintendont/return_title.cfg"' in s
+assert '"%s:/apps/Maizo/boot.dol"' in s
+assert '"%s:/apps/MaizoNintendont/return_title.cfg"' in s
 assert "MZ_RETURN_TITLE_OFFSET 0xE62" in s
 assert not re.search(r"\b(es_launchtitle|ES_LaunchTitle)\s*\(\s*title\b",s)
 # Reference ordering matches USB Loader GX title-byte encoding; all byte positions in range.
