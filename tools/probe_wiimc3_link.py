@@ -10,9 +10,10 @@ mk=base/"loader/Makefile"
 s=mk.read_text()
 assert "LIBS\t:= -lfreetype" in s
 s=s.replace("LIBS\t:= -lfreetype", "LIBS\t:= -lmplayerwii -lavformat -lavcodec -lswscale -lavutil -lfreetype",1)
-s+="\n# WiiMC-SSLC v3 original codec object archives (not DOL).\n"
-for sub in ("source/mplayer","source/mplayer/ffmpeg/libavcodec","source/mplayer/ffmpeg/libavformat","source/mplayer/ffmpeg/libavutil","source/mplayer/ffmpeg/libswscale"):
-    s+=f"LDFLAGS += -L$(CURDIR)/../wiimc3/{sub}\n"
+anchor="\t\t\t\t\t-L$(LIBOGC_LIB)"
+assert anchor in s
+extras=["source/mplayer","source/mplayer/ffmpeg/libavcodec","source/mplayer/ffmpeg/libavformat","source/mplayer/ffmpeg/libavutil","source/mplayer/ffmpeg/libswscale"]
+s=s.replace(anchor,anchor+" \\\n"+ " \\\n".join("\t\t\t\t\t-L$(CURDIR)/../wiimc3/"+item for item in extras),1)
 mk.write_text(s)
 p=base/"loader/include/maizo_v05_impl.h"
 s=p.read_text()
