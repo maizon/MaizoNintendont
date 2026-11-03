@@ -99,8 +99,8 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - **66.** [PENDENTE] Implementar download de fundos/fanarts.
 - **67.** [PENDENTE] Implementar download de screenshots de gameplay.
 - **68.** [PENDENTE] Implementar download de logos transparentes.
-- **69.** [PENDENTE] Implementar download de imagens alternativas.
-- **70.** [PENDENTE] Criar seleção de imagens por jogo.
+- **69.** [PARCIAL — GALERIA OFFLINE EM CI] Implementar download de imagens alternativas.
+- **70.** [PARCIAL — GALERIA OFFLINE EM CI] Criar seleção de imagens por jogo.
 - **71.** [PENDENTE] Criar pré-visualização antes do download.
 - **72.** [PENDENTE] Implementar escolha de região das capas.
 - **73.** [PENDENTE] Implementar escolha de idioma das capas.
@@ -277,6 +277,12 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - Código `src/maizo_padprofile_v08.inc` + `tools/integrate_v08_padprofile.py`: sugestões visuais de fabricantes Sony/Microsoft, GameCube adapter Nintendo e genéricos, sem mudar mapeamento USB.
 - Dados salvos em `pad_<VID>_<PID>.bin` no dispositivo; exibição de ícones ou letras, pré-visualização dos quatro botões em cada perfil. Apenas dispositivos efetivamente enumerados possuem VID/PID.
 - Itens 61–64 permanecem PARCIAIS até confirmação de conexão/reconexão no Wii real e ajustes de usabilidade.
+
+## Sessão 2 — gerenciador individual de imagens (65–70)
+- #65–68: downloads online de banners, fundos, screenshots e logos ainda **PENDENTES**, pois não foi demonstrada uma URL estável; adicionar URLs fictícias seria um falso avanço.
+- #69–70: Implementação parcial **real** de galeria para capa, capa completa, banner, logo, gameplay, fundo e alternativas. O usuário pode visualizar PNGs já existentes e selecionar por jogo o tipo usado como fundo no Home. Não gera nem baixa recursos indisponíveis.
+- Os dados são persistidos em `artpref_<GAMEID>.bin` no SD/USB, com verificação de versão/checksum. As imagens são carregadas individualmente e liberadas da memória GX ao alternar.
+- Testes: `tools/test_art_v08.py`, com CI; compatibilidade final e usabilidade dependem de Wii real.
 
 ## Notas de validação
 - A compilação CI é evidência de build, não de compatibilidade real do Wii.
