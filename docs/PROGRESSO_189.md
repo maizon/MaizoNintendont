@@ -51,21 +51,21 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 
 ### INTERFACE (27–46)
 
-- **27.** [PARCIAL (HERDADO, A AUDITAR)] Refinar o carrossel horizontal para reproduzir melhor a referência visual escolhida.
-- **28.** [PENDENTE] Implementar animações de deslocamento entre capas.
+- **27.** [PARCIAL — GX v0.8 EM CI] Refinar o carrossel horizontal para reproduzir melhor a referência visual escolhida.
+- **28.** [PARCIAL — GX v0.8 EM CI] Implementar animações de deslocamento entre capas.
 - **29.** [PENDENTE] Implementar transições suaves entre telas.
-- **30.** [PENDENTE] Criar efeito de destaque animado na capa selecionada.
-- **31.** [PENDENTE] Implementar rolagem automática de nomes longos.
+- **30.** [PARCIAL — GX v0.8 EM CI] Criar efeito de destaque animado na capa selecionada.
+- **31.** [PARCIAL — GX v0.8 EM CI] Implementar rolagem automática de nomes longos.
 - **32.** [PENDENTE] Criar fundos dinâmicos utilizando artes dos jogos.
-- **33.** [PENDENTE] Adicionar banners dos jogos à tela inicial.
-- **34.** [PENDENTE] Adicionar logos transparentes dos jogos.
+- **33.** [PARCIAL — GX v0.8 EM CI] Adicionar banners dos jogos à tela inicial.
+- **34.** [PARCIAL — GX v0.8 EM CI] Adicionar logos transparentes dos jogos.
 - **35.** [PENDENTE] Implementar pré-visualização de screenshots.
 - **36.** [PENDENTE] Criar animação leve ao abrir o menu de opções.
 - **37.** [PENDENTE] Implementar animações de entrada e saída dos painéis.
-- **38.** [PENDENTE] Criar seletor de cores de destaque.
-- **39.** [PENDENTE] Implementar temas adicionais.
-- **40.** [PENDENTE] Permitir ajustar o tamanho das capas.
-- **41.** [PENDENTE] Criar opções de espaçamento entre capas.
+- **38.** [PARCIAL — GX v0.8 EM CI] Criar seletor de cores de destaque.
+- **39.** [PARCIAL — GX v0.8 EM CI] Implementar temas adicionais.
+- **40.** [PARCIAL — GX v0.8 EM CI] Permitir ajustar o tamanho das capas.
+- **41.** [PARCIAL — GX v0.8 EM CI] Criar opções de espaçamento entre capas.
 - **42.** [PARCIAL (HERDADO, A AUDITAR)] Concluir adaptação automática da interface para diferentes configurações de vídeo.
 - **43.** [PENDENTE] Criar ajuste visual interativo de posição horizontal.
 - **44.** [PENDENTE] Criar ajuste visual interativo de posição vertical.
@@ -259,6 +259,12 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - Receptores Xbox 360 com protocolo XInput requerem driver específico e não foram implementados. Não alterar o kernel sem teste Wii real.
 - As etapas 1 a 5 continuam parciais; `SELECT` durante o jogo ainda requer configurações corretas e um forwarder completo.
 - CI: execução após commit para verificar; não afirmar aprovação até conclusão.
+
+## Sessão 2 — efeitos da GPU GX, após HID
+- Itens 27, 28, 30, 31, 33, 34 e 38–41 têm código v0.8 proposto para carrossel (12 quadros), marquee, banners e logos locais, três temas/acentos, escala e espaçamento. Recursos parciais até validação em console físico.
+- UI consome imagens locais opcionais em `banners/<GAMEID>.png` e `logos/<GAMEID>.png`, com limite de 512 KiB por PNG e restrição de dimensões.
+- O modo CRT **não** deve retornar. O fundo usa GRRLIB/GX; não foram introduzidos shaders ou módulos ARM.
+- Etapas 1–5, Twin HID, XInput e demais problemas continuam explicitamente pendentes.
 
 ## Notas de validação
 - A compilação CI é evidência de build, não de compatibilidade real do Wii.
