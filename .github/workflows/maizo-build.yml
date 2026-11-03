@@ -1,7 +1,7 @@
 name: Maizo Home 0.7 - build Wii
 on:
   push:
-    branches: [main, v0.5-build, v0.6-build, fix-v061-pad-navigation, v0.7-smoke]
+    branches: [main, v0.5-build, v0.6-build, fix-v061-pad-navigation, v0.7-smoke, v11-candidate]
   workflow_dispatch:
 permissions:
   contents: read
@@ -536,6 +536,11 @@ jobs:
           python3 tools/test_v09_runtime.py
           python3 tools/integrate_v10_aurora.py source
           python3 tools/test_v10_runtime.py
+          python3 tools/integrate_v11.py source
+          python3 tools/integrate_v11_controls.py source
+          python3 tools/integrate_v11_cheats.py source
+          python3 tools/test_v11_runtime.py
+          python3 -m py_compile tools/integrate_v11.py tools/integrate_v11_controls.py tools/integrate_v11_cheats.py tools/test_v11_runtime.py
           python3 -m py_compile tools/integrate_v10_aurora.py tools/test_v10_runtime.py tools/test_cheat_txt_runtime.py
           python3 -m py_compile tools/integrate_v09_visual.py tools/test_visual_v09.py tools/test_v09_runtime.py
           python3 -m unittest discover -s tools -p 'test_select_power.py' -v
