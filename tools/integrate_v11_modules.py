@@ -9,6 +9,6 @@ assert s.count(anchor)==1
 registry=Path("src/maizo_v11_modules.inc").read_text()
 s=s.replace(anchor,registry+"\n"+anchor,1)
 settings=Path("src/maizo_v11_settings.inc").read_text()
-assert "MZ11_ScanModules();" in settings
+assert "MZ11_ModuleMenu();" in settings
 p.write_text(s)
 print("Maizo module discovery registry installed")
