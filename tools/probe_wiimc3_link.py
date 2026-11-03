@@ -19,6 +19,6 @@ p=base/"loader/include/maizo_v05_impl.h"
 s=p.read_text()
 a="static void MZ12_RunSelectedMedia(int category)\n{"
 assert s.count(a)==1
-s=s.replace(a,"unsigned char useDumbRP=1;\nint sync_interlace=0;\nvoid SetLastDVDMotorTime(void){}\nvoid SetMplTiledOff(void){}\nvoid SetInterlaceOff(void){}\nbool CacheThreadSuspended(void){return true;}\nvoid ResumeCacheThread(void){}\nbool WakeupUSB(void){return true;}\nbool StartDVDMotor(void){return false;}\nextern int mplayer_main(void);\n"+a+"\n    if(category==99)mplayer_main();\n",1)
+s=s.replace(a,"unsigned char useDumbRP=1;\nint sync_interlace=0;\nvoid SetLastDVDMotorTime(void){}\nvoid SetMplTiledOff(void){}\nvoid SetInterlaceOff(void){}\nbool CacheThreadSuspended(void){return true;}\nvoid ResumeCacheThread(void){}\nbool WakeupUSB(void){return true;}\nbool StartDVDMotor(void){return false;}\nvoid SetMPlayerSettings(void){}\nbool FindNextFile(bool load){(void)load;return false;}\nGXRModeObj *vmode=0;\nbool DisableVideoImg(void){return true;}\nvoid SetBufferingStatus(int state){(void)state;}\nextern int mplayer_main(void);\n"+a+"\n    if(category==99)mplayer_main();\n",1)
 p.write_text(s)
 print("Experimental MPlayer symbols referenced and original WiiMC archives in loader link chain")
