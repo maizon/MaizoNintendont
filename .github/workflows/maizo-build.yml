@@ -539,7 +539,10 @@ jobs:
           python3 tools/integrate_v11.py source
           python3 tools/integrate_v11_controls.py source
           python3 tools/integrate_v11_cheats.py source
+          python3 tools/integrate_v11_media.py source
+          python3 tools/integrate_v11_photo.py source
           python3 tools/test_v11_runtime.py
+          python3 tools/test_v11_media.py
           python3 -m py_compile tools/integrate_v11.py tools/integrate_v11_controls.py tools/integrate_v11_cheats.py tools/test_v11_runtime.py
           python3 -m py_compile tools/integrate_v10_aurora.py tools/test_v10_runtime.py tools/test_cheat_txt_runtime.py
           python3 -m py_compile tools/integrate_v09_visual.py tools/test_visual_v09.py tools/test_v09_runtime.py
