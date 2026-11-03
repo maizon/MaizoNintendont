@@ -1,7 +1,7 @@
 name: Maizo Home 0.7 - build Wii
 on:
   push:
-    branches: [main, v0.5-build, v0.6-build, fix-v061-pad-navigation, v0.7-smoke, v11-candidate]
+    branches: [main, v0.5-build, v0.6-build, fix-v061-pad-navigation, v0.7-smoke, v11-candidate, feat/native-media-module-preview]
   workflow_dispatch:
 permissions:
   contents: read
@@ -542,9 +542,8 @@ jobs:
           python3 tools/integrate_v11_media.py source
           python3 tools/integrate_v11_photo.py source
           python3 tools/integrate_v11_settings.py source
-          python3 tools/integrate_v11_modules.py source
-          python3 tools/integrate_v11_final.py source
-          python3 tools/test_v11_final.py
+          python3 tools/integrate_v12_native.py source
+          python3 tools/test_v12_native.py
           python3 tools/test_v11_runtime.py
           python3 tools/test_v11_media.py
           python3 -m py_compile tools/integrate_v11.py tools/integrate_v11_controls.py tools/integrate_v11_cheats.py tools/test_v11_runtime.py
@@ -568,22 +567,14 @@ jobs:
           test -s dist/apps/Maizo/icon.png
           test -s dist/controllers/0079_0006.ini
           grep -q '^Power=6,10$' dist/controllers/0079_0006.ini
-      - name: Integrar pacote oficial WiiMC-SSLC (GPLv3 separado)
+      - name: Gerar preview de modulos de midia nativos (sem WiiMC externo)
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -qq -y p7zip-full
-          curl -fL --retry 4 --retry-delay 4 \
-            'https://github.com/SuperrSonic/WiiMC-SSLC/releases/download/v3.0.0-2024/WiiMC-SS_3.0.0_2024_v1.7z' \
-            -o /tmp/maizo-wiimc-sslc.7z
-          mkdir -p /tmp/maizo-wiimc-sslc
-          7z x -y /tmp/maizo-wiimc-sslc.7z -o/tmp/maizo-wiimc-sslc >/dev/null
-          python3 tools/package_v11.py /tmp/maizo-wiimc-sslc
-          test -s dist/apps/wiimc/boot.dol
+          python3 tools/package_v12.py
           test -s dist/apps/MaizoNintendont/boot.dol
-          test -s dist/MaizoNintendont-v1.1-WiiMC-SD-CI.zip
-      - name: Publicar candidato Maizo v1.1 com WiiMC (sem teste em Wii)
+          test -s dist/MaizoNintendont-v11-native-modules-PREVIEW.zip
+      - name: Publicar prototipo ABI nativo (WiiMC decoder ainda nao portado)
         uses: actions/upload-artifact@v4
         with:
-          name: MaizoNintendont-v11-WiiMC-Video-Modules-CI
+          name: Maizo-v11-Native-Media-ABI-PREVIEW
           path: dist/
           if-no-files-found: error
