@@ -44,6 +44,9 @@ flags=base/"wiimc3/source/mplayer/config.mak"
 cfg=flags.read_text()
 assert "-mpaired" in cfg
 cfg=cfg.replace("-mpaired", "").replace("-mstring", "")
+# Legacy WiiMC config.h uses common tentative globals in several C objects.
+# GCC 10+ switched -fno-common default: restore the upstream -fcommon ABI.
+cfg=cfg.replace("-ffast-math","-ffast-math -fcommon")
 flags.write_text(cfg)
 
 # Rebuild only the original MPlayer main object so its thread can exit
