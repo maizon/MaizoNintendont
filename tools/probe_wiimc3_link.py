@@ -58,7 +58,8 @@ tag='#include "config.h"'
 assert core.count(tag)==1
 core=core.replace(tag,tag+"\n#ifndef MAXPATHLEN\n#define MAXPATHLEN 1024\n#endif\n#ifdef GEKKO\n"
     "volatile int mzmc_exit_requested=0;\n"
-    "volatile int mzmc_at_idle=0;\n#endif\n",1)
+    "volatile int mzmc_at_idle=0;\n"
+    "volatile int mzmc_mplayer_failure=0;\n#endif\n",1)
 idle="do \n{\n  usleep(50000);"
 assert core.count(idle)==1,core.count(idle)
 core=core.replace(idle,"do \n{\n  mzmc_at_idle=1;\n  usleep(50000);",1)
@@ -76,7 +77,37 @@ wait_suspended="while(!CacheThreadSuspended())"
 assert core.count(wait_suspended)==1,core.count(wait_suspended)
 core=core.replace(wait_suspended,
     "while(!mzmc_exit_requested && !CacheThreadSuspended())",1)
+# Expose actual stream/demuxer startup errors from original upstream core.
+stream_failure="if (!mpctx->stream) { // error..."
+assert core.count(stream_failure)==1,core.count(stream_failure)
+core=core.replace(stream_failure,
+    "if (!mpctx->stream) { // error...\n"
+    "        mzmc_mplayer_failure=1;",1)
+demux_failure="if (!mpctx->demuxer)\n        goto goto_next_file;"
+assert core.count(demux_failure)==1,core.count(demux_failure)
+core=core.replace(demux_failure,
+    "if (!mpctx->demuxer) {\n"
+    "        mzmc_mplayer_failure=2;\n"
+    "        goto goto_next_file;\n"
+    "    }",1)
+# Original audio readiness is only true after a decoder creates sh_audio.
+core += '\n#ifdef GEKKO\nbool MZMC_AudioReady(void) { return mpctx && mpctx->sh_audio != NULL; }\n#endif\n'
 mp.write_text(core)
+
+# The original GX decoder allocates four YUV textures but has no failure
+# check; a NULL texture would crash when the first frame is displayed.
+gx=base/"wiimc3/source/mplayer/osdep/gx_supp.c"
+gx_src=gx.read_text()
+gx_alloc="void GX_AllocTextureMemory()\n{"
+assert gx_src.count(gx_alloc)==1
+gx_close=gx_src.index("\n}\n",gx_src.index(gx_alloc))+3
+gx_src=gx_src[:gx_close]+"\n"+(
+    "int MZMC_GXTexturesReady(void)\n{\n"
+    "    return Yltexture && Yrtexture && Utexture && Vtexture;\n"
+    "}\n"
+)+gx_src[gx_close:]
+gx.write_text(gx_src)
+
 
 # Cooperatively stop WiiMC's original cache worker before joining it.
 cachefile=base/"wiimc3/source/mplayer/stream/cache2.c"

@@ -12,7 +12,8 @@ static void MZ11_UnifiedSettings(const gameinfo *gi,int count,int selected)
       "Pesquisar jogos", "Favoritos", "Recentes", "Todos os jogos",
       "Colecoes", "Favorito deste jogo", "Modo seguro",
       "Idioma e configuracoes originais", "Restaurar interface",
-      "Informacoes dos modulos", "Sair das configuracoes"
+      "Informacoes dos modulos", "WiiMC: audio e video",
+      "Sair das configuracoes"
     };
     static const char *const category[]={
       "CONTROLES", "VIDEO E VISUAL", "ARMAZENAMENTO",
@@ -49,7 +50,7 @@ static void MZ11_UnifiedSettings(const gameinfo *gi,int count,int selected)
         if(FPAD_Up(0))focus=(focus+total-1)%total;
         if(FPAD_Down(0))focus=(focus+1)%total;
         if(!FPAD_OK(0))continue;
-        if(focus==22)break;
+        if(focus==23)break;
         if(focus==0)MZ5_Keymapper();
         if(focus==1)MZ5_Diagnostics();
         if(focus==2)MZ7_ProfileMenu();
@@ -90,5 +91,6 @@ static void MZ11_UnifiedSettings(const gameinfo *gi,int count,int selected)
             }
         }
         if(focus==21)MZ11_ModuleMenu();
+        if(focus==22)MZMC_SettingsMenu();
     }
 }

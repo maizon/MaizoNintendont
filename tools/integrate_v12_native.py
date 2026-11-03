@@ -40,7 +40,8 @@ anchor="static void MZ5_QuickMenu("
 assert s.count(anchor)==1
 s=s.replace(anchor,
     Path("src/maizo_media_modules_menu_v12.inc").read_text()+"\n"+
-    Path("src/maizo_v11_video_menu.inc").read_text()+"\n"+anchor,1)
+    Path("src/maizo_v11_video_menu.inc").read_text()+"\n"+
+    Path("src/maizo_wiimc3_settings_menu.inc").read_text()+"\n"+anchor,1)
 p.write_text(s)
 s=m.read_text()
 anchor="static bool UpdateGameSelectMenu(MenuCtx *ctx)\n{"

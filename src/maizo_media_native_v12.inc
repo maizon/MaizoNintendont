@@ -98,6 +98,12 @@ static void MZ12_RunSelectedMedia(int category)
         else if(result==MZ_MEDIA_BAD_STATE)reason="MPlayer nao iniciou";
         else if(result==MZ_MEDIA_PLAYER_EXITED)reason="MPlayer encerrou";
         else if(result==MZ_MEDIA_PLAYER_TIMEOUT)reason="MPlayer nao iniciou video";
+        else if(result==MZ_MEDIA_OPEN_STREAM_FAILED)
+            reason="MPlayer nao abriu fluxo de arquivo";
+        else if(result==MZ_MEDIA_DEMUXER_FAILED)
+            reason="MPlayer nao reconheceu container";
+        else if(result==MZ_MEDIA_VIDEO_LIMIT)
+            reason="video excede limite de resolucao";
         else if(result==MZ_MEDIA_UNSUPPORTED)reason="formato nao suportado";
         snprintf(mz11_media_message,sizeof(mz11_media_message),
             "WiiMC %d: %s (OS %d)",(int)result,reason,

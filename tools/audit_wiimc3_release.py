@@ -11,6 +11,14 @@ def audit(root, dol):
     errors = []
     if not dol.is_file() or dol.stat().st_size == 0:
         errors.append("Missing or empty single boot.dol")
+    # GPLv2-only Nintendont cannot be presumed compatible with GPLv3-only
+    # WiiMC in one statically linked DOL. Never silently release this
+    # experimental artifact while the recorded license conflict is open.
+    license_review = root / "LICENSE_AUDIT_WIIMC3.md"
+    if not license_review.is_file():
+        errors.append("No source-level license review for combined WiiMC DOL")
+    elif "BLOCKED FOR REDISTRIBUTION" in license_review.read_text():
+        errors.append("GPLv2-only / GPLv3 incompatibility unresolved; obtain permission")
     # Audit the actual linked host source, not just the build-time probe.
     # Previous gate inspected probe_wiimc3_link.py, while all empty
     # callbacks were defined in src/maizo_wiimc3_host.inc.

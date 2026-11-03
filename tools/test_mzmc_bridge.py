@@ -10,6 +10,10 @@ probe=Path("tools/probe_wiimc3_link.py").read_text()
 ui=Path("src/maizo_v11_settings.inc").read_text()
 width=Path("src/maizo_v11_video_menu.inc").read_text()
 backend=Path("src/maizo_v11_video_backend.inc").read_text()
+host=Path("src/maizo_wiimc3_host.inc").read_text()
+advanced=Path("src/maizo_wiimc3_settings_menu.inc").read_text()
+v12=Path("tools/integrate_v12_native.py").read_text()
+flow=Path(".github/workflows/maizo-build.yml").read_text()
 
 for token in (
     "devoptab_t", "AddDevice(", "RemoveDevice(", "f_open_char(",
@@ -31,6 +35,21 @@ assert "target>INT32_MAX" not in bridge
 assert "sizeof(FSIZE_t)<=4" in bridge
 assert "MZMC_FatBridgeInstall(usb)" in runtime
 assert "MZMC_FatBridgeUninstall(mzmc_bridge_device)" in runtime
+assert "MZMC_GXTexturesReady()" in runtime
+assert "MZMC_AudioReady()" in runtime
+assert "MZMC_LoadPlaybackPrefs()" in runtime
+assert "mzmc_mplayer_failure==1" in runtime
+assert "mzmc_mplayer_failure==2" in runtime
+assert "mzmc_mplayer_failure" in probe
+assert "MZMC_AudioReady" in probe
+assert "MZMC_GXTexturesReady" in probe
+assert "osdep/gx_supp.o" in flow
+assert "void SetMPlayerSettings(void){}" not in host
+assert "wiiSetCacheFill(mzmc_cache_fill)" in host
+assert "MZMC_SavePlaybackPrefs(void)" in host
+assert "MZMC_SettingsMenu(void)" in advanced
+assert "src/maizo_wiimc3_settings_menu.inc" in v12
+assert "if(focus==22)MZMC_SettingsMenu();" in ui
 assert 'check=fopen(bridge_path,"rb")' in runtime
 assert "wiiLoadFile(bridge_path,NULL);" in runtime
 assert "mzmc_last_os_errno=errno;" in runtime

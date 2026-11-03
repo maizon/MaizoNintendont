@@ -4,6 +4,10 @@
  */
 extern int MZMC_FatBridgeInstall(int usb);
 extern void MZMC_FatBridgeUninstall(int usb);
+extern volatile int mzmc_mplayer_failure;
+extern int wii_error;
+extern int MZMC_GXTexturesReady(void);
+extern bool MZMC_AudioReady(void);
 
 static lwp_t mzmc_player_thread=LWP_THREAD_NULL;
 static void *mzmc_player_stack=NULL,*mzmc_cache_stack=NULL;
@@ -95,6 +99,7 @@ static MZ_MediaResult MZMC_ModuleInit(const MZ_MediaHostV1 *host)
        host->struct_size<sizeof(*host) || !host->poll_input)
         return MZ_MEDIA_BAD_STATE;
     if(mzmc_playback_active)return MZ_MEDIA_BAD_STATE;
+    MZMC_LoadPlaybackPrefs();
     return MZ_MEDIA_OK;
 }
 static MZ_MediaResult MZMC_ModuleOpen(const char *path)
@@ -103,7 +108,7 @@ static MZ_MediaResult MZMC_ModuleOpen(const char *path)
     char bridge_path[320];
     const char *colon;
     unsigned char signature[32];
-    int usb,n,started=0,stopped=0;
+    int usb,n,started=0,stopped=0,volume_applied=0;
     int path_length;
     MZ_MediaResult result=MZ_MEDIA_OK;
     mzmc_last_os_errno=0;
@@ -152,6 +157,7 @@ static MZ_MediaResult MZMC_ModuleOpen(const char *path)
         return MZ_MEDIA_NO_MEMORY;
     mzmc_other_mem=1;
     GX_AllocTextureMemory();
+    if(!MZMC_GXTexturesReady())return MZ_MEDIA_NO_MEMORY;
 
     mzmc_player_stack=memalign(32,512*1024);
     mzmc_cache_stack=memalign(32,16*1024);
@@ -171,6 +177,7 @@ static MZ_MediaResult MZMC_ModuleOpen(const char *path)
     mzmc_exit_requested=0;
     mzmc_at_idle=0;
     mzmc_player_finished=0;
+    mzmc_mplayer_failure=0;
     mzmc_playback_active=1;
     if(LWP_CreateThread(&mzmc_cache_thread,mplayercachethread,NULL,
         mzmc_cache_stack,16*1024,70)!=0)
@@ -198,7 +205,22 @@ static MZ_MediaResult MZMC_ModuleOpen(const char *path)
         if(keys&MZ_MEDIA_BTN_PLAY_PAUSE)wiiPause();
         if(keys&MZ_MEDIA_BTN_NEXT)wiiFastForward();
         if(keys&MZ_MEDIA_BTN_PREV)wiiRewind();
+        if(mzmc_mplayer_failure==1){
+            result=MZ_MEDIA_OPEN_STREAM_FAILED;break;
+        }
+        if(mzmc_mplayer_failure==2){
+            result=MZ_MEDIA_DEMUXER_FAILED;break;
+        }
+        if(wii_error){
+            result=MZ_MEDIA_VIDEO_LIMIT;break;
+        }
         if(wiiIsPlaying())started=1;
+        if(started && !volume_applied && MZMC_AudioReady()){
+            wiiSetVolume(mzmc_volume);
+            if(mzmc_norm==1)wiiSetVolNorm1();
+            else if(mzmc_norm==2)wiiSetVolNorm2();
+            volume_applied=1;
+        }
         if(started&&!wiiIsPlaying())break;
         if(mzmc_player_finished){result=MZ_MEDIA_PLAYER_EXITED;break;}
         /* Stop failing tracks without leaving the user on a blank screen. */
