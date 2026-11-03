@@ -327,3 +327,8 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - **36 / entrada do menu de opções**: detalhes e configurações da UI recebem fade leve de 8 quadros usando os mesmos retângulos GX; sem modificar o fluxo de boot/GameCube.
 - **Verificações**: `tools/test_visual_v09.py` confere a integração de produção e `tools/test_v09_runtime.py` compila o código C de transição extraído de `src/maizo_v09_visual.inc` e testa limites, estado e número de quadros. Integração e compilação devkitPro são executadas no workflow. **CI do novo commit ainda precisa ser consultado; não marcar como validado antes de SUCCESS.**
 - **Resultado declarado no arquivo antes do CI**: quatro implementações de UI aguardando CI/Wii real; nenhum resultado físico alegado. Acumulado historicamente validado em CI antes deste commit: **5/189**. Os itens que dependem de Wii real continuam pendentes de validação física. Cursor de novos trabalhos viáveis: **37**, sem abandonar o item 1.
+
+## CI v0.9 — falha de integração e correção imediata
+- Commit `e968dd5f980f289748642737935181eb22d82f49` provocou falha antes da compilação no job `41585960980`. Erro: a substituição de `int focus=0;` estava escopada até a definição de cheats, incluindo outros menus, e encontrou três ocorrências.
+- Correção do integrador: limitar a transformação ao corpo completo da função `MZ5_Details`, até seu `return false` final. Isso preserva os demais menus sem modificá-los. O commit corretivo não representa novos itens e necessita confirmação do CI.
+- Permanece proibido contar 29,32,35,36 antes de validação automatizada integral; teste no Wii real continua pendente. Primeiro item fisicamente aberto: **1**. Próximo item de desenvolvimento: **37** após validação de v0.9.

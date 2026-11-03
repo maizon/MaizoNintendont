@@ -84,7 +84,8 @@ s=s[:a]+art+s[b:]
 
 # Add an X shortcut to fullscreen preview of local screenshots in game details.
 a=s.index("static bool MZ5_Details(const gameinfo *g)\n{")
-b=s.index("static void MZ7_CheatsMenu(",a)
+end_marker="    return false;\n}\n"
+b=s.index(end_marker,a)+len(end_marker)
 details=s[a:b]
 details=one(details,"    int focus=0;",
     "    int focus=0;\n    int intro=MZ9_FADE_FRAMES;")
