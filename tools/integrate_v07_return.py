@@ -43,7 +43,23 @@ static int MZ_RootHasDol(const char *root)
     result=f_open_char(&f,path,FA_READ|FA_OPEN_EXISTING);
     if(result!=FR_OK)return 0;
     /* A valid launcher DOL is much larger than an empty placeholder. */
-    result=(f_size(&f)>=4096)?FR_OK:FR_INVALID_OBJECT;
+    /* Size alone accepts arbitrary data. Check the DOL text section and entry. */
+    if(f_size(&f)>=4096){
+        u8 hdr[0xE4];
+        UINT got=0;
+        result=f_read(&f,hdr,sizeof(hdr),&got);
+        if(result==FR_OK && got==sizeof(hdr)){
+            u32 off=((u32)hdr[0]<<24)|((u32)hdr[1]<<16)|
+                    ((u32)hdr[2]<<8)|hdr[3];
+            u32 size=((u32)hdr[0x90]<<24)|((u32)hdr[0x91]<<16)|
+                     ((u32)hdr[0x92]<<8)|hdr[0x93];
+            u32 entry=((u32)hdr[0xE0]<<24)|((u32)hdr[0xE1]<<16)|
+                      ((u32)hdr[0xE2]<<8)|hdr[0xE3];
+            result=(off>=sizeof(hdr) && off<f_size(&f) &&
+                    size>0 && size<=f_size(&f)-off && entry!=0)
+                   ?FR_OK:FR_INVALID_OBJECT;
+        }else result=FR_INVALID_OBJECT;
+    }else result=FR_INVALID_OBJECT;
     f_close(&f);
     return (result==FR_OK);
 }
