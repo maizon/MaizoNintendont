@@ -32,22 +32,22 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 
 ### USB/HID (11–26)
 
-- **11.** [PARCIAL (HERDADO, A AUDITAR)] Concluir reconhecimento automático de controles USB.
-- **12.** [PENDENTE] Criar suporte específico ao Twin USB Wireless 0810:0001.
+- **11.** [PARCIAL — HID v0.8 EM CI] Concluir reconhecimento automático de controles USB.
+- **12.** [PARCIAL — HID v0.8 EM CI] Criar suporte específico ao Twin USB Wireless 0810:0001.
 - **13.** [PENDENTE] Implementar suporte aos receptores Xbox 360 XInput compatíveis.
 - **14.** [PENDENTE] Criar detecção automática de diferentes formatos de relatórios HID.
-- **15.** [PENDENTE] Implementar assistente completo de mapeamento de controles.
-- **16.** [PENDENTE] Gerar arquivos .ini automaticamente.
-- **17.** [PENDENTE] Salvar perfis HID por VID/PID.
-- **18.** [PENDENTE] Detectar reconexão de controles.
+- **15.** [PARCIAL — HID v0.8 EM CI] Implementar assistente completo de mapeamento de controles.
+- **16.** [PARCIAL — HID v0.8 EM CI] Gerar arquivos .ini automaticamente.
+- **17.** [PARCIAL — HID v0.8 EM CI] Salvar perfis HID por VID/PID.
+- **18.** [PARCIAL — HID v0.8 EM CI] Detectar reconexão de controles.
 - **19.** [PENDENTE] Recuperar automaticamente controles desconectados.
 - **20.** [PENDENTE] Implementar calibração de analógicos.
-- **21.** [PENDENTE] Configurar deadzone.
-- **22.** [PENDENTE] Configurar sensibilidade.
+- **21.** [PARCIAL — HID v0.8 EM CI] Configurar deadzone.
+- **22.** [PARCIAL — HID v0.8 EM CI] Configurar sensibilidade.
 - **23.** [PENDENTE] Detectar corretamente D-pad por HAT ou botões.
-- **24.** [PENDENTE] Criar ferramenta visual completa de teste dos botões.
-- **25.** [PARCIAL (HERDADO, A AUDITAR)] Concluir integração do diagnóstico HID com o assistente de mapeamento.
-- **26.** [PENDENTE] Implementar recuperação automática de mapeamentos inválidos.
+- **24.** [PARCIAL — HID v0.8 EM CI] Criar ferramenta visual completa de teste dos botões.
+- **25.** [PARCIAL — HID v0.8 EM CI] Concluir integração do diagnóstico HID com o assistente de mapeamento.
+- **26.** [PARCIAL — HID v0.8 EM CI] Implementar recuperação automática de mapeamentos inválidos.
 
 ### INTERFACE (27–46)
 
@@ -251,6 +251,14 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - Itens 8-10: sessão salva e restaurada com ID do jogo, Home/Library, filtro e busca; testes da integração aprovados. Ainda exigem teste físico.
 - Itens 1-5 dependem de SELECT, finalização segura do jogo e forwarder completo (ou alternativa equivalente), sem fingir implementação.
 - Próximo item não concluído: **1**.
+
+## Sessão 2 — melhorias HID v0.8
+- Itens abordados por ordem: 11 a 26; parte do trabalho (11, 12, 15–18, 21–22, 24–26) foi integrada, mas mantém status PARCIAL até CI e Wii real.
+- Novo `src/maizo_hid_v08.inc` e `tools/integrate_v08_hid.py`: diagnóstico de botões GC, configuração de navegação analógica por VID/PID, geração de INI somente para VID/PID reconhecido e presente em tabelas conhecidas, keymapper por VID/PID, leitura de INIs com limites e fallback seguro.
+- O Twin 0810:0001 já consta nas tabelas internas originais do Nintendont. Gerar INI **não** resolve receptores que o IOS não enumera; não declarar compatível.
+- Receptores Xbox 360 com protocolo XInput requerem driver específico e não foram implementados. Não alterar o kernel sem teste Wii real.
+- As etapas 1 a 5 continuam parciais; `SELECT` durante o jogo ainda requer configurações corretas e um forwarder completo.
+- CI: execução após commit para verificar; não afirmar aprovação até conclusão.
 
 ## Notas de validação
 - A compilação CI é evidência de build, não de compatibilidade real do Wii.
