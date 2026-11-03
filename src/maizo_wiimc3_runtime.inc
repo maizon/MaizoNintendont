@@ -100,14 +100,26 @@ static MZ_MediaResult MZMC_ModuleOpen(const char *path)
     if(!MZMC_MountLibFat(usb))return MZ_MEDIA_IO;
     mzmc_libfat_mount=usb;
     check=fopen(path,"rb");
-    if(!check)return MZ_MEDIA_IO;
+    if(!check){
+        MZMC_UnmountLibFat(usb);
+        mzmc_libfat_mount=-1;
+        return MZ_MEDIA_IO;
+    }
     fclose(check);
     /* Original SSLC backend requires allocated Y/U/V textures in MEM2. */
-    if(!AddMem2Area(4*1024*1024,MEM2_VIDEO))
+    if(!AddMem2Area(4*1024*1024,MEM2_VIDEO)){
+        MZMC_UnmountLibFat(usb);
+        mzmc_libfat_mount=-1;
         return MZ_MEDIA_NO_MEMORY;
+    }
     mzmc_video_mem=1;
-    if(!AddMem2Area(5*1024*1024,MEM2_OTHER))
+    if(!AddMem2Area(5*1024*1024,MEM2_OTHER)){
+        RemoveMem2Area(MEM2_VIDEO);
+        mzmc_video_mem=0;
+        MZMC_UnmountLibFat(usb);
+        mzmc_libfat_mount=-1;
         return MZ_MEDIA_NO_MEMORY;
+    }
     mzmc_other_mem=1;
     GX_AllocTextureMemory();
 
