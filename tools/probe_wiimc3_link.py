@@ -71,6 +71,8 @@ mp.write_text(core)
 # Cooperatively stop WiiMC's original cache worker before joining it.
 cachefile=base/"wiimc3/source/mplayer/stream/cache2.c"
 cachetxt=cachefile.read_text()
+# Newlib in the current devkitPPC no longer provides MAXPATHLEN.
+cachetxt="#ifndef MAXPATHLEN\n#define MAXPATHLEN 1024\n#endif\n"+cachetxt
 worker="void *mplayercachethread(void *arg)\n{"
 assert cachetxt.count(worker)==1
 cachetxt=cachetxt.replace(worker,
