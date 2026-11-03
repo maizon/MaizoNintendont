@@ -6,7 +6,8 @@ from cairosvg import svg2png
 
 root=Path(__file__).resolve().parents[1]
 out=Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
-names=("house","grid-3x3","heart","settings")
+names=("house","grid-3x3","heart","settings","gamepad-2",
+       "search","download","image","info")
 for name in names:
     svg=(root/"assets/icons"/(name+".svg")).read_text()
     svg=svg.replace("currentColor","#E6E8ED")

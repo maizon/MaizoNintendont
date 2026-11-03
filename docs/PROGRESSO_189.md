@@ -74,19 +74,19 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 
 ### ICONES/PERFIS (47–64)
 
-- **47.** [PARCIAL (HERDADO, A AUDITAR)] Substituir todos os ícones antigos pelos novos.
-- **48.** [PENDENTE] Incorporar o conjunto completo de ícones necessários do Lucide.
-- **49.** [PENDENTE] Adicionar ícones gráficos específicos dos botões PlayStation.
-- **50.** [PENDENTE] Adicionar ícones gráficos específicos dos botões Xbox.
-- **51.** [PENDENTE] Adicionar ícones gráficos específicos dos botões GameCube.
-- **52.** [PENDENTE] Adicionar ícones gráficos específicos dos botões Nintendo Switch.
-- **53.** [PENDENTE] Adicionar ícones gráficos para controles genéricos.
+- **47.** [PARCIAL — ICONES v0.8 EM CI] Substituir todos os ícones antigos pelos novos.
+- **48.** [PARCIAL — ICONES v0.8 EM CI] Incorporar o conjunto completo de ícones necessários do Lucide.
+- **49.** [PARCIAL — ICONES v0.8 EM CI] Adicionar ícones gráficos específicos dos botões PlayStation.
+- **50.** [PARCIAL — ICONES v0.8 EM CI] Adicionar ícones gráficos específicos dos botões Xbox.
+- **51.** [PARCIAL — ICONES v0.8 EM CI] Adicionar ícones gráficos específicos dos botões GameCube.
+- **52.** [PARCIAL — ICONES v0.8 EM CI] Adicionar ícones gráficos específicos dos botões Nintendo Switch.
+- **53.** [PARCIAL — ICONES v0.8 EM CI] Adicionar ícones gráficos para controles genéricos.
 - **54.** [PENDENTE] Integrar os ícones de botões do Kenney Input Prompts.
-- **55.** [PENDENTE] Substituir os símbolos textuais por ícones gráficos reais.
-- **56.** [PARCIAL (HERDADO, A AUDITAR)] Aplicar os ícones modernos em todas as configurações.
-- **57.** [PENDENTE] Adicionar ícones modernos ao menu de trapaças.
-- **58.** [PENDENTE] Adicionar ícones modernos ao gerenciador de downloads.
-- **59.** [PENDENTE] Adicionar ícones modernos ao gerenciador de controles.
+- **55.** [PARCIAL — ICONES v0.8 EM CI] Substituir os símbolos textuais por ícones gráficos reais.
+- **56.** [PARCIAL — ICONES v0.8 EM CI] Aplicar os ícones modernos em todas as configurações.
+- **57.** [PARCIAL — ICONES v0.8 EM CI] Adicionar ícones modernos ao menu de trapaças.
+- **58.** [PARCIAL — ICONES v0.8 EM CI] Adicionar ícones modernos ao gerenciador de downloads.
+- **59.** [PARCIAL — ICONES v0.8 EM CI] Adicionar ícones modernos ao gerenciador de controles.
 - **60.** [PENDENTE] Adicionar ícones modernos às mensagens e notificações.
 - **61.** [PENDENTE] Detectar automaticamente o perfil visual associado ao controle conectado.
 - **62.** [PARCIAL (HERDADO, A AUDITAR)] Salvar um perfil visual independente para cada controle USB.
@@ -265,6 +265,13 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - UI consome imagens locais opcionais em `banners/<GAMEID>.png` e `logos/<GAMEID>.png`, com limite de 512 KiB por PNG e restrição de dimensões.
 - O modo CRT **não** deve retornar. O fundo usa GRRLIB/GX; não foram introduzidos shaders ou módulos ARM.
 - Etapas 1–5, Twin HID, XInput e demais problemas continuam explicitamente pendentes.
+
+## Sessão 2 — iconografia Wii/GRRLIB
+- Códigos: `tools/generate_pad_icons_v08.py`, `src/maizo_icon_v08.inc`, `tools/integrate_v08_icons.py`.
+- 20 botões visuais novos (GameCube, PlayStation, Xbox, Switch, genérico) em SVG rasterizado na compilação para 48x48 PNG, sem alterar sinais HID.
+- Ícones Lucide existentes 4 → 9, com SVG adicional e licença original preservada; utilizados em telas de busca, imagens, controles e trapaças.
+- #54 (Kenney Input Prompts específico) continua pendente: a implementação usa desenhos próprios, sem fingir dependência Kenney.
+- #60 (ícones em todas as notificações) ainda não concluído. Todos esses itens exigem avaliação em Wii real.
 
 ## Notas de validação
 - A compilação CI é evidência de build, não de compatibilidade real do Wii.
