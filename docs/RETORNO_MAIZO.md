@@ -1,38 +1,91 @@
-# Retorno ao Maizo: etapa inicial de engenharia (item 1/189)
+# Maizo: SELECT USB → DoExit → retorno para biblioteca
 
-> **Ainda não realiza SELECT → Maizo automaticamente.** Não considerar itens 1–7 concluídos.
+> **Estado: implementado na rota de código, exige forwarder Maizo já
+> instalado e validação no Wii físico.** Sem esse forwarder, SELECT pode
+> sair do jogo, mas Nintendont ainda volta ao destino do stub original,
+> eventualmente HBC/Wii Menu. Não existe comando mágico para o stub
+> executar um DOL arbitrário no cartão.
 
-O Nintendont original usa um **STUBHAXX completo** herdado do Homebrew Channel ou do launcher que o iniciou. Após finalizar um jogo de GameCube, seu resetstub restaura esse stub e o executa. Um STUBHAXX retorna a um **título de canal instalado**, não executa diretamente um `boot.dol` arbitrário no SD/USB. O endereço `0x80001800` é um retorno de código em memória, não um gerenciador FAT. Sobrescrever o stub cegamente pode travar o Wii.
+## Defeito real encontrado e corrigido
 
-## O que foi implementado, de fato
+Antes desta correção, o patch chamava `MZ_PrepareReturnStub()`
+imediatamente antes de `memcpy((void*)0x93010010, loader_stub, 0x1800)`.
+Porém o `main.c` do Nintendont original **já tinha executado
+`CloseDevices()` muito antes**. Com o FAT desmontado, a leitura de
+`return_title.cfg` e a verificação de `boot.dol` falhavam, deixando
+o retorno original mesmo quando o usuário configurava o canal corretamente.
 
-O patch `tools/integrate_v07_return.py`, aplicado somente a `source/loader/source/main.c` na compilação, **prepara** o retorno para um forwarder previamente instalado. Antes de copiar o stub original ao buffer de saída do Nintendont, ele:
+O integrador agora executa `MZ_PrepareReturnStub()` **antes de
+`CloseDevices()`**, com FAT disponível, e depois o Nintendont copia
+o stub retargeted de forma idêntica à upstream. Sem novos comandos de
+saída no kernel ARM ou alterações automáticas da NAND.
 
-1. Verifica a assinatura `STUBHAXX` do stub original recebido do launcher; se não existir, não toca no stub.
-2. Confere se existe `sd:/apps/Maizo/boot.dol` ou `usb:/apps/Maizo/boot.dol` com tamanho plausível.
-3. Procura `sd:/apps/MaizoNintendont/return_title.cfg` ou `usb:/apps/MaizoNintendont/return_title.cfg`, contendo **exatamente 16 dígitos hexadecimais** (um `\\n` ou `\\r\\n` final é aceito). Exemplo fictício para ilustrar o formato: `000100014D5A4F37`. **Isso NÃO representa um canal instalado ou fornecido pelo projeto.**
-4. Exige que seja um ID de canal `00010001XXXXXXXX` instalado (`ES_GetNumTicketViews`).
-5. Apenas então modifica os **oito bytes de destino** do HBC stub conforme código aberto USB Loader GX `source/lstub.cpp`. Mantém TODO o restante do stub, kernel ARM e GameCube sem alterações.
+## Instalar o pacote gerado pelo CI
 
-Se algo falhar, o stub original permanece intacto. Não há gravação na NAND. **É opt-in**: sem a configuração e um forwarder completo real, o retorno continua seguindo o comportamento anterior. Não instalar WAD de procedência desconhecida; não usar ID fictício como canal.
-
-## Dependências não resolvidas
-
-- Criar ou selecionar um **forwarder Maizo completo e devidamente testado** que carregue o DOL de SD/USB após reiniciar.
-- Integrar o comando **SELECT** com o encerramento seguro do GameCube sem conflitar com o uso do botão nos jogos, com um caminho para os controles HID do usuário.
-- Confirmar o retorno depois do encerramento do kernel, sem Wii Menu e sem congelamento, em Wii real. A compilação CI não testa isso.
-- Persistir e restaurar aba, posição e filtros quando o Maizo iniciar novamente.
-
-## Proveniência e licença
-
-O método de offsets de destino `STUBHAXX` segue o código de `Set_Stub` do projeto USB Loader GX (fonte GPL disponível em `wiidev/usbloadergx/source/lstub.cpp`). Nintendont e Maizo seguem seus respectivos avisos de licença. Este patch não incorpora binários de terceiros nem instala canais.
-
-## Opção explícita de SELECT nos controles HID (sem patch de kernel)
-O Nintendont suporta `Power=OFFSET,MASK` em perfis HID como saída do jogo. A ferramenta `tools/enable_select_return.py` permite gerar **uma cópia** de um perfil existente apontando esse comando ao **bit medido** de SELECT (não supõe que VID/PID define o botão). Exemplo, **valores ilustrativos, NÃO confirmados para seu controle**:
-
-```sh
-python3 tools/enable_select_return.py meu_controle.ini saida.ini --offset 0x06 --mask 0x10
-python3 -m unittest discover -s tools -p 'test_select_power.py'
+O artefato contém:
 ```
+apps/Maizo/boot.dol
+apps/Maizo/meta.xml
+apps/Maizo/icon.png
+controllers/0079_0006.ini
+```
+Copie os diretórios `apps/` e `controllers/` para a **raiz** do SD
+ou USB usado no Wii. O arquivo `controllers/0079_0006.ini` deve ficar
+na raiz do armazenamento dentro de `/controllers/`, não dentro
+de `apps/Maizo/`. Ele reproduz o perfil upstream do Nintendont
+para controle USB Microntek/genérico VID 0079, PID 0006.
 
-Conferir primeiro os relatórios HID e então instalar manualmente a saída como `/controllers/VID_PID.ini` no dispositivo que o Nintendont utiliza, preservando o arquivo anterior. Esse comando **não instala forwarder**, **não garante USB enumerado** e **não demonstra retorno ao Maizo**; a cadeia posterior ao exit exige um título de canal instalado e Wii real para teste.
+```ini
+S=6,20
+Power=6,10
+```
+`S` é START do GameCube e `Power` é o comando **sair de jogo**.
+**Confirmar fisicamente se SELECT do seu controle corresponde a
+byte 6 bit 0x10.** VID/PID sozinhos não garantem isso.
+
+O controle Twin USB Wireless `0810:0001` continua sem compatibilidade
+comprovada; este pacote NÃO resolve receptor que não enumera.
+
+## Condições para voltar DIRETAMENTE ao Maizo
+
+- Um **forwarder Maizo já instalado e funcional**, que procure
+  `sd:/apps/Maizo/boot.dol` e, se não encontrar, `usb:/apps/Maizo/boot.dol`.
+  Sem canal instalado, a simples presença de `boot.dol` não basta.
+- Um **Title ID real do canal instalado**, tipo `00010001XXXXXXXX`,
+  gravado em `sd:/apps/MaizoNintendont/return_title.cfg`
+  ou `usb:/apps/MaizoNintendont/return_title.cfg`.
+  O conteúdo é **exatamente 16 dígitos hexadecimais**, com fim de linha
+  opcional. Não usar IDs fictícios de exemplos.
+- Início do loader com um stub completo **STUBHAXX** de origem. O patch
+  não tenta escrever um stub novo por conta própria.
+- O forwarder deve realmente saber abrir o app Maizo em SD/USB; não
+  basta instalar um forwarder de outro programa.
+
+Ao iniciar o jogo, o patch confere o DOL, o arquivo de configuração e
+a presença de ticket do Title ID. Se qualquer etapa falhar, **preserva
+o stub original sem corrupção ou tentativa de boot desconhecido**.
+Não instalar canais WAD automaticamente. Instalação de forwarder na
+NAND é uma ação separada e de responsabilidade do usuário.
+
+## Preservação da seleção
+
+`tools/integrate_v07_session.py` já salva o Game ID, filtros e visual
+antes de iniciar o jogo; `session07.bin` é recarregado ao abrir a
+biblioteca. Essa parte foi feita em commits anteriores e é reutilizada.
+
+## Verificação
+
+`tools/test_select_exit_runtime.py` compila a **função C de produção**
+com GCC e simula FAT/ES: sem stub, sem config, título sem ticket,
+falha de ES, sucesso SD, sucesso USB e fallback entre dispositivos.
+Confere os oito bytes de título gravados no stub e verifica o perfil
+START/Power. `tools/test_return_dol_header.py` compila e testa a
+verificação do DOL. O CI também executa o build devkitPro e publica
+`boot.dol`.
+
+**Nenhum teste de host/CI substitui o teste Wii real.** O item 1
+não deve receber status FINALIZADO sem demonstração do caminho
+SELECT físico → encerramento de jogo → forwarder → mesma biblioteca.
+
+Referências: FIX94/Nintendont `PADReadGC`/resetstub e
+wiidev/usbloadergx `source/lstub.cpp` (offsets do título STUBHAXX).

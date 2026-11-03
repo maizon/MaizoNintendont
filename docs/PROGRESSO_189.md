@@ -9,6 +9,13 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - Se um item bloquear os próximos dependentes, registrar e não declarar concluídos.
 - Não fazer force-push. UI grafite, controle USB e sem Modo CRT. Escopo: somente Nintendont.
 
+## Correção da rota SELECT/retorno: ordem de desmontagem do FAT (03/11/2026)
+- **Bug encontrado**: `MZ_PrepareReturnStub()` era chamada após `CloseDevices()`, impedindo verificar `return_title.cfg` e `boot.dol` quando a partição já tinha sido desmontada.
+- **Correção de código**: a escolha do STUBHAXX e o Title ID do forwarder ocorrem agora ANTES de fechar o filesystem, mantendo fallback upstream.
+- O pacote de CI agora contém `/controllers/0079_0006.ini`, com START separado de Power: `S=6,20`, `Power=6,10` (candidato a SELECT).
+- Testes de C real com mocks cobrem roteamento SD/USB, Title ID, ausência de ticket, retorno inalterado e verificação dos bytes STUBHAXX. A sessão (jogo/filtros/tela) já era salva previamente.
+- **Item #1 continua PARCIAL — depende de um forwarder Maizo realmente instalado, STUBHAXX de origem, SELECT físico correto e teste Wii real**. Este commit NÃO instala forwarder, NÃO reescreve NAND e NÃO comprova uso em Wii físico.
+
 ## Execução iniciada manualmente em 03/11/2026
 - Primeiro item: 1 (retornar ao Maizo ao sair de jogo).
 - Avanço de engenharia: `tools/integrate_v07_return.py` permite **opcionalmente** redirecionar um STUBHAXX completo para um canal forwarder já instalado e validado, apenas quando o boot.dol existe em SD/USB. Não instala canais, não altera kernel e preserva stub original em falhas.

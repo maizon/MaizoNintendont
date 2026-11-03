@@ -22,4 +22,12 @@ shutil.copyfile(src,out/"boot.dol")
 svg=Path("assets/icons/gamepad-2.svg").read_text().replace("currentColor","#E6E8ED")
 svg2png(bytestring=svg.encode("utf-8"),
         write_to=str(out/"icon.png"),output_width=128,output_height=48)
-print("Pacote gerado em",out)
+# Ship game-time HID profile at /controllers, not inside apps/Maizo.
+controllers=Path("dist/controllers")
+controllers.mkdir(parents=True,exist_ok=True)
+cfg=Path("assets/controllers/0079_0006.ini")
+data=cfg.read_text(encoding="ascii")
+assert "VID=0079" in data and "PID=0006" in data
+assert "S=6,20" in data and "Power=6,10" in data
+shutil.copyfile(cfg,controllers/"0079_0006.ini")
+print("Pacote gerado em",out,"e",controllers)

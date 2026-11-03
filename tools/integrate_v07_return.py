@@ -167,8 +167,13 @@ static void MZ_PrepareReturnStub(void)
 }
 '''
 s=s.replace(anchor,anchor+"\n"+insert,1)
-needle='memcpy((void*)0x93010010, loader_stub, 0x1800);'
-assert s.count(needle)==1, "unexpected reset stub copy anchor"
-s=s.replace(needle,'MZ_PrepareReturnStub();\n\t'+needle,1)
+# The previous implementation called MZ_PrepareReturnStub after FAT teardown.
+# Move it BEFORE CloseDevices so the boot.dol and title config can be read.
+unmount='\t//sync changes\n\tCloseDevices();'
+copy='memcpy((void*)0x93010010, loader_stub, 0x1800);'
+assert s.count(unmount)==1 and s.count(copy)==1
+assert s.index(unmount)<s.index(copy), "Nintendont startup order changed"
+s=s.replace(unmount,'\tMZ_PrepareReturnStub();\n'+unmount,1)
+assert s.index('MZ_PrepareReturnStub();')<s.index('\tCloseDevices();')
 path.write_text(s)
-print("Maizo return stub safety preparation integrated; kernel untouched")
+print("Maizo return: call executes while FAT is mounted")

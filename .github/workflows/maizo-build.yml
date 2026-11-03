@@ -516,6 +516,7 @@ jobs:
           python3 tools/integrate_v07_return.py source
           python3 tools/test_return_v07.py source
           python3 tools/test_return_dol_header.py
+          python3 tools/test_select_exit_runtime.py
           python3 tools/integrate_v07_session.py source
           python3 tools/test_session_v07.py source
           python3 tools/integrate_v08_hid.py source
@@ -548,9 +549,11 @@ jobs:
           test -s dist/apps/Maizo/boot.dol
           test -s dist/apps/Maizo/meta.xml
           test -s dist/apps/Maizo/icon.png
+          test -s dist/controllers/0079_0006.ini
+          grep -q '^Power=6,10$' dist/controllers/0079_0006.ini
       - name: Publicar Maizo 0.7 para teste no Wii
         uses: actions/upload-artifact@v4
         with:
-          name: Maizo-Home-v0.7-Wii-CI-nao-testado
-          path: dist/apps/Maizo/
+          name: Maizo-SELECT-USB-CI-necessita-forwarder-e-Wii
+          path: dist/
           if-no-files-found: error
