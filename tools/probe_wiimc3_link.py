@@ -37,6 +37,15 @@ s=s.replace(old,
     "((category==0||category==1)?&mzmc_wiimc3_module:NULL);",1)
 p.write_text(s)
 
+# WiiMC v3 was compiled using older devkitPPC/GCC with -mpaired.
+# GCC 11 in the current historical CI image has removed this flag.
+# Preserve original MPlayer source, CPP definitions and other target flags.
+flags=base/"wiimc3/source/mplayer/config.mak"
+cfg=flags.read_text()
+assert "-mpaired" in cfg
+cfg=cfg.replace("-mpaired", "").replace("-mstring", "")
+flags.write_text(cfg)
+
 # Rebuild only the original MPlayer main object so its thread can exit
 # when the owner MAIZO GUI requests shutdown. Avoid orphan PPC workers
 # before loading Nintendont GameCube kernel into MEM2.
