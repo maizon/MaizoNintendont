@@ -26,9 +26,9 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - **5.** [PENDENTE] Evitar retorno ao Wii Menu quando o Maizo estiver disponível.
 - **6.** [PENDENTE] Detectar automaticamente se o Maizo está instalado.
 - **7.** [PENDENTE] Criar retorno alternativo seguro caso o Maizo não esteja disponível.
-- **8.** [PENDENTE] Restaurar automaticamente a última tela após retornar.
-- **9.** [PENDENTE] Restaurar o último jogo selecionado.
-- **10.** [PENDENTE] Preservar filtros e posição da biblioteca.
+- **8.** [PARCIAL — CODIGO EM CI] Restaurar automaticamente a última tela após retornar.
+- **9.** [PARCIAL — CODIGO EM CI] Restaurar o último jogo selecionado.
+- **10.** [PARCIAL — CODIGO EM CI] Preservar filtros e posição da biblioteca.
 
 ### USB/HID (11–26)
 
@@ -238,6 +238,10 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - **187.** [PENDENTE] Criar ferramenta de verificação de permissões e escrita.
 - **188.** [PENDENTE] Implementar relatório completo de compatibilidade.
 - **189.** [PENDENTE] Criar exportação de relatórios para SD/USB.
+
+## Iteração adicional: sessão de UI (itens 8-10)
+- Patch: `tools/integrate_v07_session.py`. Salva último jogo, aba, filtros e busca por dispositivo com checksum; restaura após carregar jogos.
+- Testes de integração: `tools/test_session_v07.py`. Requer confirmação no Wii real.
 
 ## Notas de validação
 - A compilação CI é evidência de build, não de compatibilidade real do Wii.
