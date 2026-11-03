@@ -1,7 +1,7 @@
 name: Maizo Home 0.7 - build Wii
 on:
   push:
-    branches: [main, v0.5-build, v0.6-build, fix-v061-pad-navigation, v0.7-smoke, v11-candidate, feat/native-media-module-preview]
+    branches: [main, v0.5-build, v0.6-build, fix-v061-pad-navigation, v0.7-smoke, v11-candidate, feat/native-media-module-preview, feat/wiimc3-native-link-experiment]
   workflow_dispatch:
 permissions:
   contents: read
@@ -556,6 +556,14 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_select_power.py' -v
           python3 -m py_compile tools/integrate_v08_hid.py tools/test_hid_v08.py
           python3 -m py_compile tools/integrate_v07.py tools/integrate_v07_cheats.py tools/generate_assets_v07.py tools/package_v07.py
+      - name: Investigar nucleo WiiMC-SSLC 3.0 original compilado (sem DOL)
+        run: |
+          git clone --depth 1 --single-branch --branch v3.0.0-2024 https://github.com/SuperrSonic/WiiMC-SSLC.git source/wiimc3
+          docker run --rm -v "$PWD/source:/work" -w /work devkitpro/devkitppc:20210619 sh -c '
+            set -e
+            ls -lh wiimc3/source/mplayer/libmplayerwii.a wiimc3/source/mplayer/ffmpeg/libavcodec/libavcodec.a
+            powerpc-eabi-nm --print-file-name --undefined-only wiimc3/source/mplayer/libmplayerwii.a | grep -E " [U] " | sed -n "1,110p"
+          '
       - name: Compilar com toolchain historica devkitPro
         run: |
           docker run --rm -v "$PWD/source:/work" -w /work devkitpro/devkitppc:20210619 sh -c 'make forced'
