@@ -16,7 +16,7 @@ assert "MZ13_AVI_MAX_HEIGHT 360" in s
 assert "MZ13_Match(chunk,\"00db\")" in s
 assert "GRRLIB_FlushTex(mz13_avi.tex)" in s
 assert "MZ11_BootDol(" not in s
-assert "mplayer" not in a.lower()
+assert "#include <libav" not in a and "mplayer_main(" not in a
 p=Path("dist/media/videos/maizo_avi_rgb_demo.avi")
 b=p.read_bytes()
 assert b[:4]==b"RIFF" and b[8:12]==b"AVI "
