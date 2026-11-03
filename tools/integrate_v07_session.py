@@ -89,8 +89,7 @@ static int MZ7_RestoreSession(const gameinfo *games,int count)
     return -1;
 }
 '''
-s=s.replace(anchor,helper+"
-"+anchor,1)
+s=s.replace(anchor,helper+"\n"+anchor,1)
 impl.write_text(s)
 s=menu.read_text()
 start=s.index("static int SelectGame(void)\n{")
