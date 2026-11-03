@@ -1,7 +1,7 @@
-name: MaizoNintendont - primeira compilacao
+name: Maizo Home 0.7 - build Wii
 on:
   push:
-    branches: [main, v0.5-build, v0.6-build, fix-v061-pad-navigation]
+    branches: [main, v0.5-build, v0.6-build, fix-v061-pad-navigation, v0.7-smoke]
   workflow_dispatch:
 permissions:
   contents: read
@@ -506,6 +506,13 @@ jobs:
         run: |
           python3 tools/fix_controls_v061.py source
           python3 -m py_compile tools/fix_controls_v061.py
+      - name: Aplicar Maizo Home 0.7 e incorporar iconografia Lucide
+        run: |
+          python3 -m pip install --break-system-packages cairosvg
+          python3 tools/generate_assets_v07.py source/loader/data
+          python3 tools/integrate_v07.py source
+          python3 tools/integrate_v07_cheats.py source
+          python3 -m py_compile tools/integrate_v07.py tools/integrate_v07_cheats.py tools/generate_assets_v07.py tools/package_v07.py
       - name: Compilar com toolchain historica devkitPro
         run: |
           docker run --rm -v "$PWD/source:/work" -w /work devkitpro/devkitppc:20210619 sh -c 'make forced'
@@ -513,9 +520,15 @@ jobs:
         run: |
           test -s source/nintendont/boot.dol
           ls -lh source/nintendont/boot.dol
-      - name: Publicar artefato de teste
+      - name: Empacotar Maizo Home para apps/Maizo
+        run: |
+          python3 tools/package_v07.py
+          test -s dist/apps/Maizo/boot.dol
+          test -s dist/apps/Maizo/meta.xml
+          test -s dist/apps/Maizo/icon.png
+      - name: Publicar Maizo 0.7 para teste no Wii
         uses: actions/upload-artifact@v4
         with:
-          name: MaizoNintendont-v0.6.1-Wii-untested
-          path: source/nintendont/boot.dol
+          name: Maizo-Home-v0.7-Wii-CI-nao-testado
+          path: dist/apps/Maizo/
           if-no-files-found: error
