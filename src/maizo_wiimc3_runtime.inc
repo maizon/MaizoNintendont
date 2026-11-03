@@ -122,8 +122,10 @@ static MZ_MediaResult MZMC_ModuleOpen(const char *path)
     if(path_length<0 || path_length>=(int)sizeof(bridge_path))
         return MZ_MEDIA_FILE_FAILED;
     snprintf(mzmc_last_path,sizeof(mzmc_last_path),"%s",bridge_path);
-    if(!MZMC_FatBridgeInstall(usb))
+    if(!MZMC_FatBridgeInstall(usb)){
+        mzmc_last_os_errno=errno;
         return MZ_MEDIA_BRIDGE_FAILED;
+    }
     mzmc_bridge_device=usb;
     /* Use exactly the original MPlayer's newlib path for read/seek probing. */
     check=fopen(bridge_path,"rb");

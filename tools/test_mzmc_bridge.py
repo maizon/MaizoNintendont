@@ -24,6 +24,11 @@ body=re.sub(r"/\\*.*?\\*/|//[^\\n]*","",bridge,flags=re.S)
 assert "fatMountSimple(" not in body
 assert "disk_initialize(" not in body
 assert "fatUnmount(" not in body
+for callback in ("MZMC_CloseR","MZMC_ReadR","MZMC_SeekR",
+                 "MZMC_FstatR","MZMC_WriteR"):
+    assert callback+"(struct _reent *r,void *fd" in bridge,callback
+assert "target>INT32_MAX" not in bridge
+assert "sizeof(FSIZE_t)<=4" in bridge
 assert "MZMC_FatBridgeInstall(usb)" in runtime
 assert "MZMC_FatBridgeUninstall(mzmc_bridge_device)" in runtime
 assert 'check=fopen(bridge_path,"rb")' in runtime

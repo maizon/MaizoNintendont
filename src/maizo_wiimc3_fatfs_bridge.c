@@ -197,12 +197,23 @@ int MZMC_FatBridgeInstall(int usb)
     int slot=usb?1:0;
     const char *name=usb?"mzusb:":"mzsd:";
     if(mzmc_fat_registered[slot])return 1;
-    if(FindDevice(name)>=0)return 0; /* Never hijack another owner. */
+    if(FindDevice(name)>=0){
+        errno=EBUSY;return 0; /* Never hijack another owner. */
+    }
     if(!mzmc_fat_mutex_ready){
-        if(LWP_MutexInit(&mzmc_fat_mutex,false)<0)return 0;
+        if(LWP_MutexInit(&mzmc_fat_mutex,false)<0){
+            errno=ENOMEM;return 0;
+        }
         mzmc_fat_mutex_ready=1;
     }
-    if(AddDevice(usb?&mzmc_usb_dev:&mzmc_sd_dev)<0)return 0;
+    if(AddDevice(usb?&mzmc_usb_dev:&mzmc_sd_dev)<0){
+        if(!mzmc_fat_registered[0]&&!mzmc_fat_registered[1]){
+            LWP_MutexDestroy(mzmc_fat_mutex);
+            mzmc_fat_mutex_ready=0;
+        }
+        errno=EMFILE;
+        return 0;
+    }
     mzmc_fat_registered[slot]=1;
     return 1;
 }
