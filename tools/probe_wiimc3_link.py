@@ -91,7 +91,23 @@ core=core.replace(demux_failure,
     "        goto goto_next_file;\n"
     "    }",1)
 # Original audio readiness is only true after a decoder creates sh_audio.
-core += '\n#ifdef GEKKO\nbool MZMC_AudioReady(void) { return mpctx && mpctx->sh_audio != NULL; }\n#endif\n'
+core += '\n#ifdef GEKKO\nbool MZMC_AudioReady(void);\nbool MZMC_AudioReady(void) { return mpctx && mpctx->sh_audio != NULL; }\n#endif\n'
+# Correct original upstream command queue races: configure the AF_SWITCH
+# arguments BEFORE another worker can dequeue/free the command.
+for name in ("volnorm=1:0.25","volnorm=2:0.25"):
+    old='mp_input_queue_cmd(cmd);\n\tcmd->args[0].v.s = strdup("'+name+'");'
+    assert core.count(old)==1,(name,core.count(old))
+    core=core.replace(old,
+        'cmd->args[0].v.s = strdup("'+name+'");\n\tmp_input_queue_cmd(cmd);',1)
+# In the Wii U output branch the same race exists for volume filters.
+vol_old='cmd->name=strdup("af_switch");\n\tmp_input_queue_cmd(cmd);\n\tchar wiiu[16];'
+assert core.count(vol_old)==1
+core=core.replace(vol_old,
+    'cmd->name=strdup("af_switch");\n\tchar wiiu[16];',1)
+vol_end='cmd->args[0].v.s = strdup(wiiu);'
+assert core.count(vol_end)==1
+core=core.replace(vol_end,vol_end+'\n\tmp_input_queue_cmd(cmd);',1)
+
 mp.write_text(core)
 
 # The original GX decoder allocates four YUV textures but has no failure
@@ -102,6 +118,7 @@ gx_alloc="void GX_AllocTextureMemory()\n{"
 assert gx_src.count(gx_alloc)==1
 gx_close=gx_src.index("\n}\n",gx_src.index(gx_alloc))+3
 gx_src=gx_src[:gx_close]+"\n"+(
+    "int MZMC_GXTexturesReady(void);\n"
     "int MZMC_GXTexturesReady(void)\n{\n"
     "    return Yltexture && Yrtexture && Utexture && Vtexture;\n"
     "}\n"
