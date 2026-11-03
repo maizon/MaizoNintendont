@@ -19,6 +19,6 @@ p=base/"loader/include/maizo_v05_impl.h"
 s=p.read_text()
 a="static void MZ12_RunSelectedMedia(int category)\n{"
 assert s.count(a)==1
-s=s.replace(a,"extern int mplayer_main(void);\n"+a+"\n    if(category==99)mplayer_main();\n",1)
+s=s.replace(a,"unsigned char useDumbRP=1;\\nextern int mplayer_main(void);\\n"+a+"\\n    if(category==99)mplayer_main();\\n",1)
 p.write_text(s)
 print("Experimental MPlayer symbols referenced and original WiiMC archives in loader link chain")
