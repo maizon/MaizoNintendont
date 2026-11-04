@@ -1,7 +1,7 @@
 name: Maizo Home 0.7 - build Wii
 on:
   push:
-    branches: [main, v0.5-build, v0.6-build, fix-v061-pad-navigation, v0.7-smoke, v11-candidate, feat/native-media-module-preview, feat/wiimc3-native-link-experiment]
+    branches: [main, v0.5-build, v0.6-build, fix-v061-pad-navigation, v0.7-smoke, v11-candidate, feat/native-media-module-preview, feat/wiimc3-native-link-experiment, feat/wiisx422-native-ps1-integration]
   workflow_dispatch:
 permissions:
   contents: read
@@ -538,12 +538,19 @@ jobs:
           python3 tools/test_v10_runtime.py
           python3 tools/integrate_v11.py source
           python3 tools/integrate_v11_controls.py source
+          python3 tools/integrate_wiisx_ps1.py source
           python3 tools/integrate_v11_cheats.py source
           python3 tools/integrate_v11_media.py source
           python3 tools/integrate_v11_photo.py source
           python3 tools/integrate_v11_settings.py source
           python3 tools/integrate_v12_native.py source
+          python3 tools/integrate_v15_gc_video.py source
+          python3 tools/test_gcvideo_v15.py source
+          python3 tools/integrate_v16_game_tools.py source
+          python3 tools/test_game_tools_v16.py source
+          git -C source diff --exit-code -- kernel/ common/include/CommonConfig.h
           python3 tools/test_v14_media_nav.py
+          python3 tools/test_wiisx_ps1.py
           python3 tools/test_mzmc_bridge.py
           python3 tools/test_mzmc_fatfs_runtime.py
           python3 tools/test_v11_runtime.py
@@ -591,9 +598,51 @@ jobs:
             /opt/devkitpro/devkitPPC/bin/powerpc-eabi-ar r libmplayerwii.a mplayer.o stream/cache2.o osdep/gx_supp.o
             /opt/devkitpro/devkitPPC/bin/powerpc-eabi-ranlib libmplayerwii.a
           '
+      - name: Compilar biblioteca WiiSX 4.2.2 PS1 (sem DOL separado)
+        run: |
+          git clone --depth 1 --branch Beta_4.2.2 https://github.com/emukidid/pcsxgc.git source/wiisx422
+          test "$(git -C source/wiisx422 rev-parse HEAD)" = "322d8db0bcc9ae09f6b776b5930452360ea02863"
+          docker run --rm -v "$PWD/source:/work" -w /work/wiisx422/pcsx_rearmed devkitpro/devkitppc:20210619 sh -ec '
+            make -f Makefile.libretro platform=wii DYNAREC=lightrec BUILTIN_GPU=unai HAVE_CHD=1 -j2
+            test -s pcsx_rearmed_libretro_wii.a
+            /opt/devkitpro/devkitPPC/bin/powerpc-eabi-nm -g --defined-only pcsx_rearmed_libretro_wii.a | grep " retro_run$"
+            /opt/devkitpro/devkitPPC/bin/powerpc-eabi-nm -g --defined-only pcsx_rearmed_libretro_wii.a | grep " retro_load_game$"
+          '
+      - name: Vincular WiiSX PCSX-ReARMed como nucleo nativo MAIZO
+        run: |
+          python3 tools/link_wiisx422.py source
+          python3 tools/test_crashfix_v17.py source
+          test -s source/loader/extlibs/lib/libmaizo_ps1.a
+          test -s source/loader/include/libretro.h
       - name: Compilar com toolchain historica devkitPro
         run: |
           docker run --rm -v "$PWD/source:/work" -w /work devkitpro/devkitppc:20210619 sh -c 'make forced'
+      - name: "Auditar ELF nativo: PS1, BIOS, savestates, GC e FatFs no mesmo processo"
+        run: |
+          docker run --rm -v "$PWD/source:/work" -w /work devkitpro/devkitppc:20210619 sh -ec '
+            ELF=/work/loader/loader.elf
+            NM=/opt/devkitpro/devkitPPC/bin/powerpc-eabi-nm
+            test -s "$ELF"
+            "$NM" -g --defined-only "$ELF" > /tmp/maizo_symbols
+            for symbol in retro_init retro_load_game retro_run retro_unload_game retro_deinit retro_serialize retro_unserialize retro_get_memory_data MZMC_FatBridgeInstall; do
+              grep -q " $symbol$" /tmp/maizo_symbols || { echo "SYMBOL MISSING: $symbol"; exit 1; }
+            done
+            /opt/devkitpro/devkitPPC/bin/powerpc-eabi-size "$ELF"
+            echo "PASS: retro_init/retro_run/retro_load_game e FatFs definidos no mesmo ELF"
+            echo "MZPS1_GetNativeBackend pode ser otimizada/inlined pelo GCC; nao eh simbolo obrigatorio"
+            echo "HARDWARE NOT VERIFIED; distribuicao bloqueada pela auditoria GPL"
+          '
+      - name: Mapear excecao PS1 DSI observada no Wii (sem publicar ELF)
+        run: |
+          mkdir -p dist/diagnostics
+          docker run --rm -v "$PWD/source:/work" -v "$PWD/dist/diagnostics:/out" devkitpro/devkitppc:20210619 sh -ec '
+            ELF=/work/loader/loader.elf
+            test -s "$ELF"
+            /opt/devkitpro/devkitPPC/bin/powerpc-eabi-addr2line -f -C -e "$ELF" 0x80698174 > /out/ps1-dsi-80698174.txt
+            /opt/devkitpro/devkitPPC/bin/powerpc-eabi-nm -n "$ELF" > /out/maizo-symbols.txt
+            cp "$ELF" /out/loader.elf
+            echo "DSI SRR0 80698174, DAR FFFFFFFD; mapping valid only for this build" >> /out/ps1-dsi-80698174.txt
+          '
       - name: Conferir executavel gerado
         run: |
           test -s source/nintendont/boot.dol
@@ -613,9 +662,10 @@ jobs:
           test -s dist/apps/Maizo/icon.png
           test ! -e dist/apps/MaizoNintendont/boot.dol
           test ! -e dist/apps/wiimc/boot.dol
-      - name: Publicar apenas MAIZO experimental
+      - name: Arquivar pacote completo para teste privado (NAO E RELEASE)
         uses: actions/upload-artifact@v4
         with:
-          name: MAIZO-NATIVE-WiiMC3-FatFs-EXPERIMENT-NOT-RELEASE
-          path: dist/apps/Maizo/
+          name: MAIZO-PRIVATE-TEST-NOT-RELEASE
+          path: dist/
+          retention-days: 1
           if-no-files-found: error

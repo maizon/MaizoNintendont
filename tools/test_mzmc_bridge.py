@@ -64,7 +64,10 @@ for result in ("MZ_MEDIA_BRIDGE_FAILED","MZ_MEDIA_FILE_FAILED",
 assert "FPAD_Right(0)" in ui and "FPAD_Left(0)" in ui
 assert "if(focus==21)MZ11_ModuleMenu();" in ui
 assert "Largura VI:" in width and "MZ11_SaveVideo();" in width
-assert "custom.viWidth=mz11_vi_width==2?720:704;" in backend
+assert "custom.viWidth=mz11_vi_width;" in backend
+assert "mz11_vi_width<640 || mz11_vi_width>720" in backend
+assert "data[6]==1)mz11_vi_width=704" in width
+assert "data[6]==2)mz11_vi_width=720" in width
 print("PASS: FatFs/newlib device protocol and shutdown invariants; hardware NOT tested")
 
 assert "MZ13_AviOpen(" not in Path("source/loader/include/maizo_v05_impl.h").read_text()

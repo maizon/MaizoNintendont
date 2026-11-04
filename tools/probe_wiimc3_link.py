@@ -110,6 +110,43 @@ core=core.replace(vol_end,vol_end+'\n\tmp_input_queue_cmd(cmd);',1)
 
 mp.write_text(core)
 
+# MAIZO hardware: WiiMC cache2 uses raw MEM2 0x90002000, colliding
+# with Nintendont; network retry counter forces EOF after 80 reads.
+cachefile=base/"wiimc3/source/mplayer/stream/cache2.c"
+cachetxt=cachefile.read_text()
+needle='#include "cache2.h"'
+assert cachetxt.count(needle)==1
+cachetxt=cachetxt.replace(needle,needle+
+    '\n#include "../../utils/mem2_manager.h"\n'
+    'extern volatile int mzmc_exit_requested;',1)
+old='  if(global_buffer==NULL) global_buffer=0x90002000;\n  s->buffer=global_buffer;'
+assert cachetxt.count(old)==1,('hard-coded cache',cachetxt.count(old))
+cachetxt=cachetxt.replace(old,
+    '  if(global_buffer==NULL)\n'
+    '    global_buffer=mem2_malloc(s->buffer_size,MEM2_OTHER);\n'
+    '  s->buffer=global_buffer;',1)
+old='  c->buffer=NULL;\n  free(s->cache_data);'
+assert cachetxt.count(old)==1,('cache free',cachetxt.count(old))
+cachetxt=cachetxt.replace(old,
+    '  if(global_buffer) {\n'
+    '    mem2_free(global_buffer,MEM2_OTHER);\n'
+    '    global_buffer=NULL;\n'
+    '  }\n'
+    '  c->buffer=NULL;\n  free(s->cache_data);',1)
+start=cachetxt.index('if(getMESS != 0) { //this loop is significant')
+end=cachetxt.index('++getWeird;',start)+len('++getWeird;')
+cachetxt=cachetxt[:start]+(
+    '/* Local playback: do not fake EOF after 80 cache reads. */\n'
+    'if(mzmc_exit_requested) return 0;'
+)+cachetxt[end:]
+cachefile.write_text(cachetxt)
+mp=base/"wiimc3/source/mplayer/mplayer.c"
+core=mp.read_text()
+old='int stream_cache_size=8*1024; // 8MB cache'
+assert core.count(old)==1
+core=core.replace(old,'int stream_cache_size=1024; // MAIZO bounded 1MB cache',1)
+mp.write_text(core)
+
 # The original GX decoder allocates four YUV textures but has no failure
 # check; a NULL texture would crash when the first frame is displayed.
 gx=base/"wiimc3/source/mplayer/osdep/gx_supp.c"

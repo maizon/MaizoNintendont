@@ -81,10 +81,10 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - **40.** [PARCIAL — GX v0.8 EM CI] Permitir ajustar o tamanho das capas.
 - **41.** [PARCIAL — GX v0.8 EM CI] Criar opções de espaçamento entre capas.
 - **42.** [PARCIAL (HERDADO, A AUDITAR)] Concluir adaptação automática da interface para diferentes configurações de vídeo.
-- **43.** [PENDENTE] Criar ajuste visual interativo de posição horizontal.
+- **43.** [PARCIAL v1.5 — CI/HARDWARE PENDENTE] GameCube por título: VideoOffset -20..20 e prévia em grade; posição horizontal independente da interface ainda pendente.
 - **44.** [PENDENTE] Criar ajuste visual interativo de posição vertical.
-- **45.** [PENDENTE] Criar ajuste de largura da imagem.
-- **46.** [PENDENTE] Salvar calibração de vídeo separadamente das demais preferências.
+- **45.** [PARCIAL v1.5 — CI/HARDWARE PENDENTE] Largura VI loader e GameCube 640..720 via VideoScale nativo; escala vertical e compatibilidade universal pendentes.
+- **46.** [IMPLEMENTADO NO CÓDIGO v1.5 — WII PENDENTE] Perfis GameCube por ID e modelos CRT14, CRT29, LED versionados com checksum; ajustes in-game não implementados.
 
 ### ICONES/PERFIS (47–64)
 
@@ -173,7 +173,7 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - **120.** [PENDENTE] Implementar ordenação por frequência de uso.
 - **121.** [PENDENTE] Criar histórico completo de jogos executados.
 - **122.** [PENDENTE] Implementar contador de tempo jogado.
-- **123.** [PENDENTE] Criar estatísticas por jogo.
+- **123.** [PARCIAL v1.6 — CI/HARDWARE PENDENTE] Contador de inicializações por Game ID com verificação de integridade; tempo jogado e outras métricas pendentes.
 - **124.** [PENDENTE] Implementar descrições detalhadas na biblioteca.
 - **125.** [PENDENTE] Criar visualização completa dos metadados.
 - **126.** [PENDENTE] Implementar atualização individual de metadados.
@@ -187,15 +187,15 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 ### CONFIGURACOES (133–144)
 
 - **133.** [PARCIAL (HERDADO, A AUDITAR)] Concluir a separação de todas as configurações globais e individuais.
-- **134.** [PENDENTE] Implementar perfis completos de vídeo por jogo.
+- **134.** [PARCIAL v1.5 — CI/HARDWARE PENDENTE] Nintendont VideoScale 640..720 + VideoOffset -20..20 e presets TV; altura, Y, filtros e calibração in-game pendentes.
 - **135.** [PENDENTE] Implementar perfis HID específicos por jogo.
-- **136.** [PENDENTE] Criar perfis de configuração reutilizáveis.
+- **136.** [PARCIAL v1.5 — CI/HARDWARE PENDENTE] Perfis reutilizáveis CRT 14, CRT 29 e LED para largura e posição X; configurações gerais adicionais pendentes.
 - **137.** [PENDENTE] Implementar cópia de configurações entre jogos.
 - **138.** [PENDENTE] Criar opção de restaurar todas as configurações individuais.
 - **139.** [PENDENTE] Implementar comparação entre configuração global e individual.
 - **140.** [PENDENTE] Criar avisos sobre configurações incompatíveis.
-- **141.** [PENDENTE] Implementar backup individual das configurações.
-- **142.** [PENDENTE] Criar restauração de backups por jogo.
+- **141.** [PARCIAL v1.6 — CI/HARDWARE PENDENTE] Backup por jogo de preferências legadas e vídeo validado; demais preferências e mídias não incluídas.
+- **142.** [PARCIAL v1.6 — CI/HARDWARE PENDENTE] Restauração confirmada de dois arquivos de configurações por jogo; backups gerais e saves não incluídos.
 - **143.** [PENDENTE] Permitir exportar configurações.
 - **144.** [PENDENTE] Permitir importar configurações.
 
@@ -351,3 +351,17 @@ Fonte: lista numerada validada na conversa de 02/11/2026. Uma linha por item, se
 - CI `41586180425` confirmou integração de produção `PASS: v0.9 visual integration`, mas o teste de GCC host falhou ao compilar o C extraído porque o harness omitia `#include <stdbool.h>` para `true`; não se trata de erro de hardware ou do renderer GX.
 - Corrigido `tools/test_v09_runtime.py` incluindo o cabeçalho C99 necessário. A compilação do DOL permanece sem validação na execução anterior, e o novo CI deve ser verificado.
 - Este é um commit corretivo separado porque o GitHub não permite corrigir código de commits publicados sem outro commit ou reescrever histórico, e **force push é proibido**. Não atribuir novo item concluído a esta correção.
+
+### Atualização experimental v1.5–v1.6 (sem declarar release final)
+
+A configuração NIN_CFG original do Nintendont suporta nativamente VideoScale (640..720 px) e VideoOffset (-20..20). O MAIZO passou a salvar presets por televisão, seleção por Game ID, grade de prévia não interativa do jogo em execução, confirmação/reversão de vídeo do loader, contador de inicializações e backups restritos aos dois perfis por jogo. Testes CI são necessários e não comprovam compatibilidade no console; não há vídeo vertical, overlay in-game, 240p forçado ou validação geral dos controles sem fio. Consulte docs/GC_VIDEO_PROFILES_V15.md e docs/GC_GAME_TOOLS_V16.md. O binário combinado permanece bloqueado para lançamento público por licença GPLv2-only/GPLv3 e falta de teste físico.
+
+## Diagnostico PS1 no Wii (03/11/2026)
+- Usuario reproduziu DSI ao iniciar Mega Man 8 CHD tanto em Lightrec quanto em interpretador. SRR0 0x80698174, DAR 0xFFFFFFFD; ainda nao ha causa raiz confirmada.
+- Instrumentado `src/maizo_ps1_libretro_runtime.inc` para persistir em `usb:/ps1/maizo-crash-stage.txt` (ou SD) a ultima etapa de inicializacao, com `f_sync`, sem escrita por quadro. A etapa `first-frame-returned` identifica retorno de `retro_run`. Nao resolve automaticamente a excecao.
+- Workflow gera mapa de simbolos e resolucao do endereco via `powerpc-eabi-addr2line` a partir do ELF exato desta build, sem publicar o ELF. O endereco de outra build pode ser diferente.
+- **0 novos itens dos 60 declarados concluidos**: diagnostico de hardware adicionado, requer CI e novo teste fisico; total historico 5/189 continua nao validado no Wii.
+
+## Diagnostico PS1: estados terminais (03/11/2026)
+- A trilha de diagnostico agora diferencia `retro-load-game-failed`, `no-video-after-600-frames`, `normal-exit` e `shutdown-requested`, em vez de deixar todos os retornos com a mesma indicacao de limpeza. O arquivo permanece somente de diagnostico, nao representa correcao do travamento.
+- Sem validacao no Wii real, **0 pendencias adicionais concluidas** nesta rodada. O CI verifica compilacao, nao reproducao de CHD ou AVI.

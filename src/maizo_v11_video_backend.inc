@@ -29,7 +29,8 @@ int MZ11_SetLoaderVideo(int mode)
     if(mz11_vi_width){
         /* VI output width is an actual hardware register setting. Keep the
          * 640x480 GX coordinate system; this is NOT a decoder scaler. */
-        custom.viWidth=mz11_vi_width==2?720:704;
+        if(mz11_vi_width<640 || mz11_vi_width>720 || (mz11_vi_width&1))return -1;
+        custom.viWidth=mz11_vi_width;
         custom.viXOrigin=(720-custom.viWidth)/2;
     }
     custom.fbWidth=640;

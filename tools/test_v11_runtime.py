@@ -62,6 +62,6 @@ for feature in ("MZ11_DrawMedia","MZ11_LoadFanart","MZ11_Cards",
                 "MZ11_MediaScan","mz11_frames>0"):
     assert feature in patched,feature
 assert "FPAD_MaizoL" in fpad and "FPAD_MaizoR" in fpad
-assert "MZ11_MediaOpen" in menu and "mz11_dashboard^=1" in menu
+assert "MZ11_MediaOpen" in menu and "mz11_dashboard=(mz11_dashboard+(right?1:2))%3" in menu
 assert "mz6_nav_area=1;ctx->redraw=true;" not in menu
 print("v11 carousel retarget, GX, OPL rail and FPAD Media routing regression passed")
